@@ -39,9 +39,35 @@ AnthoCode Studio Lab combines a zero-latency live preview engine, a custom on-sc
 
 ## 📁 Project Structure
 
+`# AnthoCode Studio Lab (`anthocode-studio-lab`)
+
+Offline-first code preview workspace and community studio built by the **G-Tech AnthoFlock** web developer community (`https://g-tech-antho-flock.netlify.app`).
+
+Note: This project does not need to be finished in one sitting. Use the tree below as your build map as you create the remaining files and upload your own image assets.
+
+## Repository Tree & File Status
+
 ```text
 anthocode-studio-lab/
-├── index.html      # Introduction landing page & feature overview
-├── preview.html    # Main AnthoCode Studio Lab IDE & live preview engine
-├── README.md       # Project documentation
-└── LICENSE         # MIT License
+├── index.html                                          # [Drafted] Intro page, 10-language showcase, theme toggle, auth links
+├── preview.html                                        # [Drafted] Multi-file IDE, custom mobile KB, live preview, history scrubber
+├── config.js                                           # [Drafted] Shared constants, fetchProjectData(), Firebase RTDB sync hook
+├── sw.js                                               # [Drafted] Service worker for offline caching & data-off usage
+├── README.md                                           # [Drafted] Tree guide, file roles, and remaining checklist
+├── LICENSE                                             # [Drafted] MIT license
+├── About_us/
+│   └── Registration/
+│       ├── Signup.html                                 # [Remaining] Registration UI (4 required fields + extra details)
+│       ├── Signin.html                                 # [Remaining] Sign-in UI wired to user profile state
+│       └── Holder_userdata.js                          # [Drafted] Profile storage, 500 MB quota check, project records
+├── Live_Code_tools/
+│   ├── Code_color_file_type/
+│   │   └── Code_color_engine.js                        # [Upgraded] Per-language syntax rules for all 10 languages
+│   └── Explore_public_projects/
+│       └── Explore_all_projects.html                   # [Drafted] Search, live card previews, Fork & Edit handoff
+└── assets/
+    └── webpage_assets/
+        ├── image/
+        │   └── gtech-antho-flock-icon.png              # [User Upload] Team logo / favicon (upload manually)
+        └── app/
+            └── g-tech-antho-flock-preopen-animation.html # [Remaining] Pre-open loader animation
