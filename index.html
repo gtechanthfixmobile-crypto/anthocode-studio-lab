@@ -1,786 +1,550 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AnthoCode Studio Lab · G-Tech AnthoFlock Ecosystem</title>
-<meta name="google-site-verification" content="xHbvRLGtVSRVbA2Jss7Oh079FKPmShn9griNpLB_bGU" />
-  <style>
-    :root {
-      --bg-void: #07040e;
-      --gold-royal: #f5c451;
-      --gold-bright: #fff0b8;
-      --purple-royal: #8b5cf6;
-      --purple-deep: #2e1065;
-      --text-main: #f6f3ff;
-      --text-dim: #cfc3f8;
-      --line: rgba(245, 196, 81, 0.25);
-      --grad-royal: linear-gradient(135deg, #fff0b8 0%, #f5c451 34%, #c084fc 74%, #6d28d9 100%);
-      --grad-btn: linear-gradient(125deg, #eab308 0%, #7c3aed 58%, #3b0764 100%);
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AnthoCode Studio Lab · G-Tech AnthoFlock</title>
+<meta name="description" content="AnthoCode Studio Lab V7 is a local-first web and script development workspace built by G-Tech AnthoFlock.">
+<meta property="og:title" content="AnthoCode Studio Lab V7">
+<meta property="og:description" content="Write, preview, diagnose, and manage multi-file web projects directly inside your device's private storage.">
+<meta property="og:image" content="assets/logo.png">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root {
+    --bg-dark: #060914;
+    --bg-panel: #0D1224;
+    --bg-surface: #141B33;
+    --border: #243055;
+    --text-main: #E8EEFF;
+    --text-muted: #93A4C8;
+    --gold: #FFE699;
+    --gold-deep: #D99B26;
+    --purple: #7C4DFF;
+    --blue: #38BDF8;
+    --blue-deep: #1D4ED8;
+    --success: #2ECC71;
+  }
 
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background: var(--bg-void);
-      color: var(--text-main);
-      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      overflow-x: hidden;
-    }
+  html, body {
+    min-height: 100%;
+    width: 100%;
+    background: var(--bg-dark);
+    color: var(--text-main);
+    overflow-x: hidden;
+    line-height: 1.65;
+  }
 
-    /* Scroll depth progress bar */
-    .scroll-meter {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 3px;
-      width: 0%;
-      z-index: 60;
-      background: var(--grad-royal);
-      box-shadow: 0 0 12px rgba(245, 196, 81, 0.7);
-    }
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
 
-    /* Blurred logo background ambient layer */
-    .bg-logo-blur {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-    }
+  .pattern-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle at 20% 25%, rgba(124, 77, 255, 0.16), transparent 40%),
+      radial-gradient(circle at 80% 35%, rgba(56, 189, 248, 0.14), transparent 42%),
+      radial-gradient(circle at 50% 85%, rgba(255, 230, 153, 0.1), transparent 45%),
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  }
 
-    .bg-logo-blur::before {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: 38%;
-      width: min(98vw, 840px);
-      height: min(98vw, 840px);
-      transform: translate(-50%, -50%);
-      background: url("assets/image_40738317 (1).jpg") center / contain no-repeat;
-      filter: blur(58px) saturate(1.55) contrast(1.15);
-      opacity: 0.25;
-      animation: logoDrift 11s ease-in-out infinite alternate;
-    }
+  .page-wrap {
+    position: relative;
+    z-index: 2;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 18px 18px 40px;
+  }
 
-    @keyframes logoDrift {
-      0% { transform: translate(-50%, -50%) scale(0.94) rotate(-3deg); opacity: 0.18; }
-      100% { transform: translate(-50%, -50%) scale(1.1) rotate(4deg); opacity: 0.31; }
-    }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    background: rgba(13, 18, 36, 0.8);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 26px;
+  }
 
-    /* Interactive 3D WebGL / Three.js canvas */
-    #scene-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-      pointer-events: none;
-    }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
 
-    /* Compulsory sticky header */
-    header.site-header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 18px;
-      border-bottom: 1px solid var(--line);
-      background: linear-gradient(90deg, rgba(46, 16, 101, 0.55), rgba(7, 4, 14, 0.84), rgba(245, 196, 81, 0.15));
-      backdrop-filter: blur(12px);
-    }
+  .brand img {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid rgba(255, 230, 153, 0.35);
+  }
 
-    .brand-lockup {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-    }
+  .brand-name {
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--blue) 50%, var(--purple) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
 
-    .brand-lockup img {
-      width: 44px;
-      height: 44px;
-      object-fit: cover;
-      border-radius: 10px;
-      border: 1px solid rgba(245, 196, 81, 0.7);
-      box-shadow: 0 0 24px rgba(139, 92, 246, 0.5);
-    }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
 
-    .brand-name {
-      font-weight: 900;
-      font-size: clamp(1rem, 2.4vw, 1.35rem);
-      letter-spacing: 0.03em;
-      background: var(--grad-royal);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 15px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--text-main);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.2s ease;
+  }
 
-    .nav-strip {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+  .btn:hover {
+    border-color: var(--blue);
+    transform: translateY(-1px);
+  }
 
-    .nav-pill, .help-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      text-decoration: none;
-      color: var(--text-main);
-      border: 1px solid var(--line);
-      background: rgba(24, 14, 48, 0.65);
-    }
+  .btn.primary {
+    border: none;
+    color: #fff;
+    background: linear-gradient(120deg, var(--gold-deep), var(--purple), var(--blue-deep));
+  }
 
-    .help-link {
-      color: var(--gold-bright);
-      border-color: rgba(245, 196, 81, 0.6);
-      background: rgba(124, 58, 237, 0.28);
-    }
+  .hero {
+    padding: 36px 24px;
+    background: rgba(13, 18, 36, 0.72);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    margin-bottom: 24px;
+  }
 
-    .sync-pill {
-      font-size: 12px;
-      color: #86efac;
-      padding: 6px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(134, 239, 172, 0.35);
-      background: rgba(20, 83, 45, 0.28);
-    }
+  .eyebrow {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--blue);
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: rgba(56, 189, 248, 0.1);
+    margin-bottom: 14px;
+  }
 
-    .page {
-      position: relative;
-      z-index: 2;
-      max-width: 1060px;
-      margin: 0 auto;
-      padding: 16px 18px 64px;
-    }
+  h1 {
+    font-size: clamp(1.9rem, 4.5vw, 3rem);
+    line-height: 1.15;
+    margin-bottom: 14px;
+    background: linear-gradient(90deg, var(--gold), #FFFFFF 45%, var(--blue) 78%, var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
 
-    .hero {
-      padding: 64px 6px 46px;
-      border-bottom: 1px solid var(--line);
-    }
+  .hero p {
+    color: var(--text-muted);
+    font-size: 1.02rem;
+    max-width: 780px;
+    margin-bottom: 22px;
+  }
 
-    .eyebrow {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
-      color: var(--gold-royal);
-      font-weight: 800;
-    }
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
 
-    h1.hero-title {
-      margin: 14px 0 18px;
-      font-size: clamp(2.2rem, 6.2vw, 4rem);
-      line-height: 1.06;
-      font-weight: 950;
-      background: var(--grad-royal);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
+  .marquee-shell {
+    overflow: hidden;
+    background: rgba(13, 18, 36, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 0;
+    margin-bottom: 28px;
+  }
 
-    .hero-copy {
-      max-width: 72ch;
-      font-size: clamp(1rem, 2.1vw, 1.18rem);
-      line-height: 1.78;
-      color: var(--text-main);
-      margin: 0 0 28px;
-    }
+  .marquee-label {
+    text-align: center;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
 
-    .cta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    gap: 28px;
+    animation: scrollSponsors 24s linear infinite;
+  }
 
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 13px 20px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 14px;
-      text-decoration: none;
-      border: 1px solid var(--line);
-      color: var(--text-main);
-      background: rgba(22, 12, 46, 0.78);
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.2s ease;
-    }
+  @keyframes scrollSponsors {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
 
-    .btn.primary {
-      background: var(--grad-btn);
-      border-color: rgba(255, 240, 184, 0.7);
-      color: #fff;
-      box-shadow: 0 10px 30px rgba(124, 58, 237, 0.38);
-    }
+  .sponsor-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-main);
+    white-space: nowrap;
+  }
 
-    .btn:hover { transform: translateY(-2px); border-color: var(--gold-royal); }
+  .sponsor-pill img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+  }
 
-    section.chapter {
-      padding: 54px 6px;
-      border-bottom: 1px solid var(--line);
-    }
+  .section {
+    background: rgba(13, 18, 36, 0.78);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 22px;
+  }
 
-    .chapter-tag {
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--gold-royal);
-      font-weight: 800;
-      margin-bottom: 8px;
-    }
+  .section h2 {
+    font-size: 1.35rem;
+    margin-bottom: 12px;
+    background: linear-gradient(90deg, var(--gold), var(--blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
 
-    section.chapter h2 {
-      margin: 0 0 14px;
-      font-size: clamp(1.45rem, 3.2vw, 2.2rem);
-      background: var(--grad-royal);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
+  .section p {
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
 
-    .prose {
-      max-width: 76ch;
-      color: var(--text-dim);
-      font-size: 15px;
-      line-height: 1.82;
-      margin: 0 0 18px;
-    }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
 
-    .split-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 24px;
-      margin-top: 22px;
-    }
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
 
-    .rail-item {
-      border-left: 3px solid var(--gold-royal);
-      padding-left: 16px;
-    }
+  .card h3 {
+    font-size: 0.98rem;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
 
-    .rail-item h3 {
-      margin: 0 0 8px;
-      font-size: 1.08rem;
-      color: var(--gold-bright);
-    }
+  .card p {
+    font-size: 0.88rem;
+    margin-bottom: 0;
+  }
 
-    .rail-item p {
-      margin: 0;
-      color: var(--text-dim);
-      line-height: 1.7;
-      font-size: 14px;
-    }
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px 20px;
+    background: rgba(13, 18, 36, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-top: 28px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
 
-    .telemetry-bar {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 18px;
-      margin-top: 22px;
-      padding: 18px 0;
-      border-top: 1px dashed var(--line);
-      border-bottom: 1px dashed var(--line);
-    }
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
 
-    .metric-val {
-      font-size: 1.45rem;
-      font-weight: 900;
-      background: var(--grad-royal);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
+  .footer-brand img {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    object-fit: cover;
+  }
 
-    .metric-lbl {
-      font-size: 12px;
-      color: var(--text-dim);
-    }
+  footer a {
+    color: var(--blue);
+    text-decoration: none;
+  }
 
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 16px;
-    }
+  footer a:hover {
+    text-decoration: underline;
+  }
 
-    .tab-btn {
-      padding: 9px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: rgba(46, 16, 101, 0.36);
-      color: var(--text-main);
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(6, 9, 20, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
 
-    .tab-btn.active {
-      background: var(--grad-btn);
-      border-color: var(--gold-royal);
-    }
+  .modal-backdrop.open {
+    opacity: 1;
+    pointer-events: all;
+  }
 
-    pre.code-stream {
-      margin: 14px 0 0;
-      padding: 18px;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      background: rgba(6, 4, 14, 0.88);
-      color: #ede9fe;
-      font-size: 13px;
-      overflow-x: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    }
+  .modal-box {
+    max-width: 440px;
+    width: 100%;
+    background: var(--bg-panel);
+    border: 1px solid var(--blue);
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6);
+  }
 
-    .simulator-line {
-      margin-top: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-    }
+  .modal-box h3 {
+    color: var(--gold);
+    margin-bottom: 10px;
+    font-size: 1.1rem;
+  }
 
-    .sim-output {
-      font-size: 13px;
-      color: var(--gold-bright);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    }
-
-    details.legal-drawer {
-      margin-top: 18px;
-      border-top: 1px solid var(--line);
-      padding-top: 14px;
-    }
-
-    details.legal-drawer summary {
-      cursor: pointer;
-      font-weight: 800;
-      color: var(--gold-bright);
-      font-size: 1.05rem;
-    }
-
-    .terms-body {
-      margin-top: 12px;
-      color: var(--text-dim);
-      font-size: 14px;
-      line-height: 1.78;
-    }
-
-    .terms-body h3 {
-      color: var(--gold-royal);
-      font-size: 15px;
-      margin: 16px 0 6px;
-    }
-
-    footer.site-footer {
-      padding: 34px 6px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      font-size: 13px;
-      color: var(--text-dim);
-    }
-
-    footer.site-footer a {
-      color: var(--gold-bright);
-      font-weight: 700;
-      text-decoration: underline;
-      text-underline-offset: 4px;
-    }
-  </style>
+  .modal-box p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 18px;
+  }
+</style>
 </head>
 <body>
-  <div class="scroll-meter" id="scroll-meter" aria-hidden="true"></div>
-  <div class="bg-logo-blur" aria-hidden="true"></div>
-  <canvas id="scene-canvas" aria-hidden="true"></canvas>
+<canvas id="bg-canvas"></canvas>
+<div class="pattern-overlay"></div>
 
-  <header class="site-header">
-    <a class="brand-lockup" href="#top">
-      <img src="assets/image_40738317 (1).jpg" alt="AnthoCode Studio Lab Logo" />
-      <span class="brand-name">AnthoCode Studio Lab</span>
-    </a>
-
-    <nav class="nav-strip" aria-label="Primary sections">
-      <a class="nav-pill" href="#what-gtech-flock">G-Tech &amp; Flock</a>
-      <a class="nav-pill" href="#studio-deep-dive">Studio Engine</a>
-      <a class="nav-pill" href="#interactive-lab">Interactive Lab</a>
-      <a class="help-link" href="#help-guide">? Help</a>
-      <span class="sync-pill" id="vfs-status">● Sync Ready</span>
+<div class="page-wrap">
+  <header>
+    <div class="brand">
+      <img src="assets/logo.png" alt="AnthoCode Studio Lab Logo">
+      <span class="brand-name">AnthoFlock · AnthoCode Studio Lab</span>
+    </div>
+    <nav>
+      <a class="btn" href="live_code_tools/explore_all_projects.html">Explore Projects</a>
+      <a class="btn" href="live_code_tools/anthocode_studio_lab_fileDatebase.html">File Database</a>
+      <a class="btn" href="live_code_tools/anthocode_studio_lab_settings.html">Settings</a>
+      <a class="btn primary" href="live_code_tools/anthocode_studio_lab.html">Launch Studio</a>
     </nav>
   </header>
 
-  <main class="page" id="top">
-    <section class="hero">
-      <div class="eyebrow">Powered &amp; Designed by G-Tech AnthoFlock Community Web Developers</div>
-      <h1 class="hero-title">AnthoCode Studio Lab</h1>
-      <p class="hero-copy">
-        Welcome to the flagship engineering gateway for mobile-first creators. AnthoCode Studio Lab combines a
-        local Virtual File System (VFS), sandboxed live previews, time-travel history scrubbing, offline-queued
-        Firebase Realtime Database syncing, and reactive 3D WebGL telemetry—engineered so you can build serious
-        software from anywhere without waiting for a desktop workstation.
-      </p>
-      <div class="cta-row">
-        <a class="btn primary" href="live_code_tools/anthocode_studio_lab_preview/anthocode_studio_lab.html">Launch Studio Lab</a>
-        <a class="btn" href="live_code_tools/explore_public_projects/explore_all_projects.html">Explore Public Projects</a>
-        <a class="btn" href="https://www.google.com/search?q=G-Tech+AnthoFlock" target="_blank" rel="noopener noreferrer">Search G-Tech AnthoFlock Online</a>
+  <section class="hero">
+    <span class="eyebrow">Built for Developers on Any Device</span>
+    <h1>A Complete, Local-First Coding Workspace Inside Your Browser</h1>
+    <p>
+      AnthoCode Studio Lab brings a full multi-file code editor, live visual preview, console diagnostics,
+      custom mobile keyboard, and project storage directly into your device. No account registration,
+      no remote waiting, and no complicated setup—open your files, write your code, test it in real time,
+      and export backups whenever you are ready.
+    </p>
+    <div class="cta-row">
+      <a class="btn primary" href="live_code_tools/anthocode_studio_lab.html">Open AnthoCode Studio</a>
+      <a class="btn" href="live_code_tools/explore_all_projects.html">Browse Starter Templates</a>
+    </div>
+  </section>
+
+  <div class="marquee-shell" aria-label="Supported and sponsoring platforms">
+    <div class="marquee-label">Powered &amp; Connected Platforms</div>
+    <div class="marquee-track">
+      <span class="sponsor-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" alt="GitHub"> GitHub</span>
+      <span class="sponsor-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-plain.svg" alt="Firebase Console"> Firebase Console</span>
+      <span class="sponsor-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vercel/vercel-original.svg" alt="Vercel"> Vercel</span>
+      <span class="sponsor-pill">GOMUTION</span>
+      <span class="sponsor-pill">G-Tech AnthoFlock</span>
+      <!-- Repeated for smooth continuous scroll -->
+      <span class="sponsor-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" alt="GitHub"> GitHub</span>
+      <span class="sponsor-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-plain.svg" alt="Firebase Console"> Firebase Console</span>
+      <span class="sponsor-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vercel/vercel-original.svg" alt="Vercel"> Vercel</span>
+      <span class="sponsor-pill">GOMUTION</span>
+      <span class="sponsor-pill">G-Tech AnthoFlock</span>
+    </div>
+  </div>
+
+  <section class="section">
+    <h2>How the Platform Helps You Build Faster</h2>
+    <p>
+      Whether you are coding on a smartphone or a laptop, AnthoCode Studio Lab keeps every part of your
+      project organized in one private workspace. Your HTML, CSS, JavaScript, and script files live side
+      by side in your device's built-in storage, so switching between pages or testing a layout takes only a tap.
+    </p>
+    <p>
+      When you run your code, your pages render inside an isolated preview window on your own screen. That
+      means experiments stay safely separated from your browser and personal data while giving you immediate
+      feedback through live visual rendering and console output logs.
+    </p>
+    <div class="grid">
+      <div class="card">
+        <h3>Multi-File Project Manager</h3>
+        <p>Create, rename, duplicate, search, import, and export complete project folders using standard JSON backups.</p>
       </div>
-
-      <div class="telemetry-bar">
-        <div>
-          <div class="metric-val" id="fps-readout">60 FPS</div>
-          <div class="metric-lbl">3D Lattice Telemetry</div>
-        </div>
-        <div>
-          <div class="metric-val" id="scroll-readout">0%</div>
-          <div class="metric-lbl">Journey Depth</div>
-        </div>
-        <div>
-          <div class="metric-val" id="queue-readout">0 Queued</div>
-          <div class="metric-lbl">Offline Sync Buffer</div>
-        </div>
-        <div>
-          <div class="metric-val" id="lattice-mode-readout">Harmonic Core</div>
-          <div class="metric-lbl">Active JS Logic Engine</div>
-        </div>
+      <div class="card">
+        <h3>Mobile-Ready Custom Keyboard</h3>
+        <p>Dedicated symbol keys, arrow navigation, quick copy/paste shortcuts, and one-tap bracket helpers built for small screens.</p>
       </div>
-    </section>
-
-    <section class="chapter" id="what-gtech-flock">
-      <div class="chapter-tag">Chapter 01 · Identity &amp; Origin</div>
-      <h2>What Are G-Tech and AnthoFlock?</h2>
-      <p class="prose">
-        In our ecosystem, <strong>G-Tech</strong> represents practical engineering discipline—tools, diagnostics,
-        and resilient systems built for real-world constraints rather than ideal lab conditions. <strong>AnthoFlock</strong>
-        (and the wider <strong>G-Tech AnthoFlock</strong> community) represents the collaborative flock of developers,
-        students, and builders sharing reusable code, STEM learning workflows, and open-minded technical craft.
-      </p>
-      <p class="prose">
-        Across the wider web, names like "G-Tech" also appear in independent technology, power/hardware, and
-        software groups, while "Anthrocode" / "Anthropos Labs" appears in broader sandbox and enterprise engineering
-        contexts. <strong>AnthoCode Studio Lab</strong> brings those principles together for your daily workflow:
-        zero-setup browser sandboxes, multi-file editing, student-friendly STEM &amp; engineering portals, and
-        community-driven web architecture.
-      </p>
-      <div class="split-grid">
-        <div class="rail-item">
-          <h3>G-Tech Engineering Standard</h3>
-          <p>Prioritizes deterministic state, clean folder boundaries, safe configuration handling, and low-overhead mobile execution.</p>
-        </div>
-        <div class="rail-item">
-          <h3>AnthoFlock Collective</h3>
-          <p>Connects builders across <code>live_code_tools/</code>, shared snapshots, and public project explorers so nobody starts from zero.</p>
-        </div>
+      <div class="card">
+        <h3>Isolated Live Preview</h3>
+        <p>Test mobile, tablet, and desktop layouts safely inside a private preview frame with instant console logs and error reporting.</p>
       </div>
-    </section>
-
-    <section class="chapter" id="studio-deep-dive">
-      <div class="chapter-tag">Chapter 02 · Deep Architecture</div>
-      <h2>Why AnthoCode Studio Lab Stands Apart</h2>
-      <p class="prose">
-        Traditional browser editors assume uninterrupted broadband, large monitors, and disposable drafts. When you
-        code on a smartphone or switch between apps, lost state and leaked scopes are the biggest enemies of momentum.
-        AnthoCode Studio Lab is structured to protect your work at every layer:
-      </p>
-      <div class="split-grid">
-        <div class="rail-item">
-          <h3>1. Zero-Leak Sandbox Preview</h3>
-          <p>Renders HTML, CSS, and JavaScript inside an isolated frame while capturing runtime errors and console signals cleanly.</p>
-        </div>
-        <div class="rail-item">
-          <h3>2. Time-Travel History Scrubbing</h3>
-          <p>Tracks workspace snapshots so you can inspect earlier states, compare regressions, and recover experiments fast.</p>
-        </div>
-        <div class="rail-item">
-          <h3>3. Offline-First Sync Queue</h3>
-          <p>Writes locally first and flushes to Firebase Realtime Database via <code>functions/FIREBASE_CONFIG.js</code> when online.</p>
-        </div>
-        <div class="rail-item">
-          <h3>4. Cross-Tab Broadcast Bus</h3>
-          <p>Coordinates VFS updates across open views using <code>BroadcastChannel</code> so portals and editors stay aligned.</p>
-        </div>
+      <div class="card">
+        <h3>Template Explorer &amp; Bookmarks</h3>
+        <p>Filter starter projects by tag, preview file lists before opening them, and pin favorites for quick reuse.</p>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="chapter" id="interactive-lab">
-      <div class="chapter-tag">Chapter 03 · Live Logic &amp; Examples</div>
-      <h2>Interact With the Engine Before You Launch</h2>
-      <p class="prose">
-        Switch code blueprints below, pulse the 3D WebGL lattice to test GPU/JS responsiveness, or simulate an
-        offline-to-online sync flush to see how the studio behaves under pressure.
-      </p>
+  <section class="section">
+    <h2>What You Can Expect as You Grow</h2>
+    <p>
+      Every module in the AnthoCode Studio Lab ecosystem is separated cleanly so the workspace stays fast
+      and easy to maintain. Use the File Database view to inspect storage usage or create backup snapshots,
+      customize themes and blur controls inside Settings, and launch new ideas straight from the Project Explorer.
+    </p>
+    <p>
+      Designed around clarity and practicality, the platform also supports developer-friendly additions such
+      as inline error hints, snapshot comparison, performance timing readouts, batch renaming, reusable code
+      snippets, portrait/landscape orientation switching, background backup caching, offline readiness checks,
+      high-contrast focus viewing, and outdated library checks.
+    </p>
+  </section>
 
-      <div class="controls-row" role="tablist">
-        <button class="tab-btn active" data-key="sync" type="button">Firebase Sync</button>
-        <button class="tab-btn" data-key="vfs" type="button">VFS Snapshot</button>
-        <button class="tab-btn" data-key="broadcast" type="button">Cross-Tab Bus</button>
-        <button class="tab-btn" data-key="sandbox" type="button">Sandbox Guard</button>
-      </div>
+  <footer>
+    <div class="footer-brand">
+      <img src="assets/logo.png" alt="AnthoCode Excel Icon">
+      <span><strong>AnthoCode Excel</strong> · G-Tech AnthoFlock</span>
+    </div>
+    <a href="https://github.com/godfreyanthony3245eng-lab/anthocode-studio-lab/blob/main/TERMS.md" target="_blank" rel="noopener noreferrer">
+      Terms &amp; Conditions
+    </a>
+  </footer>
+</div>
 
-      <pre class="code-stream" id="code-preview">import { saveAndSync } from "./functions/FIREBASE_CONFIG.js";
+<div class="modal-backdrop" id="consent-modal" role="dialog" aria-modal="true" aria-labelledby="consent-title">
+  <div class="modal-box">
+    <h3 id="consent-title">Private Local Storage Notice</h3>
+    <p>
+      This platform does not use tracking cookies or third-party browser caches. Click below to confirm
+      that your project files and workspace preferences can be stored locally on your device.
+    </p>
+    <button class="btn primary" style="width:100%;" onclick="acceptLocalWorkspace()">Accept &amp; Continue</button>
+  </div>
+</div>
 
-await saveAndSync("projects/anthocode-studio-lab", {
-  entry: "index.html",
-  updatedAt: Date.now()
-});</pre>
+<script>
+  (function initLogoThreeBackground() {
+    const canvas = document.getElementById('bg-canvas');
+    if (!canvas || !window.THREE) return;
 
-      <div class="simulator-line">
-        <button class="btn primary" id="pulse-lattice-btn" type="button">Pulse 3D Lattice</button>
-        <button class="btn" id="queue-sync-btn" type="button">Queue Offline Write</button>
-        <button class="btn" id="flush-sync-btn" type="button">Flush Sync Queue</button>
-        <span class="sim-output" id="sim-output">Status: Ready for interaction.</span>
-      </div>
-    </section>
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.z = 4.2;
 
-    <section class="chapter" id="help-guide">
-      <div class="chapter-tag">Chapter 04 · Help, Referral &amp; Terms</div>
-      <h2>Help Guide, Ecosystem Referral &amp; Terms and Conditions</h2>
-      <p class="prose">
-        New to the repository? Start in <strong>AnthoCode Studio Lab</strong> to edit your VFS, open
-        <strong>Explore Public Projects</strong> to inspect community templates, or jump directly to the wider
-        <strong>G-Tech AnthoFlock</strong> ecosystem online.
-      </p>
-      <div class="cta-row">
-        <a class="btn primary" href="https://www.google.com/search?q=G-Tech+AnthoFlock" target="_blank" rel="noopener noreferrer">
-          Open G-Tech AnthoFlock Search →
-        </a>
-        <a class="btn" href="live_code_tools/anthocode_studio_lab_preview/anthocode_studio_lab.html">
-          Enter Editor Now
-        </a>
-      </div>
-
-      <details class="legal-drawer" id="terms-and-conditions" open>
-        <summary>Terms and Conditions (G-Tech AnthoFlock Community Web Developers)</summary>
-        <div class="terms-body">
-          <h3>1. Acceptance &amp; Scope</h3>
-          <p>
-            By accessing AnthoCode Studio Lab and related G-Tech AnthoFlock web portals, you agree to use the
-            workspace, sample code, and preview sandboxes responsibly for lawful learning, prototyping, and software development.
-          </p>
-          <h3>2. Local Storage, Snapshots &amp; Cloud Sync</h3>
-          <p>
-            Draft files and VFS snapshots may be stored locally in your browser (such as <code>localStorage</code>) and
-            synchronized when configured. Always keep independent backups of critical production repositories.
-          </p>
-          <h3>3. Security &amp; Configuration Hygiene</h3>
-          <p>
-            Do not embed private server secrets, admin credentials, or unrestricted API keys inside client-side scripts
-            or public console logs. Follow your <code>FIREBASE_CONFIG</code> access rules and database security policies.
-          </p>
-          <h3>4. Sandbox Execution &amp; Warranty Disclaimer</h3>
-          <p>
-            Live previews and community templates are provided "as is" without warranties of uninterrupted availability.
-            Review third-party snippets before deploying them to production environments.
-          </p>
-          <h3>5. Intellectual Property</h3>
-          <p>
-            Platform branding, visual gradients, and community tooling are credited to G-Tech AnthoFlock Community
-            Web Developers; projects you author inside your workspace remain subject to your applicable licenses.
-          </p>
-        </div>
-      </details>
-    </section>
-
-    <footer class="site-footer">
-      <div>© 2026 G-Tech AnthoFlock Community Web Developers · All Rights Reserved.</div>
-      <div>
-        <a href="#terms-and-conditions">Terms and Conditions</a>
-      </div>
-    </footer>
-  </main>
-
-  <script type="module">
-    import * as THREE from "https://unpkg.com/three@0.169.0/build/three.module.js";
-
-    const canvas = document.getElementById("scene-canvas");
     const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.z = 8.2;
+    const loader = new THREE.TextureLoader();
+    const logoTexture = loader.load('assets/logo.png');
 
-    const lattice = new THREE.Group();
-    scene.add(lattice);
+    const group = new THREE.Group();
+    const plateGeo = new THREE.PlaneGeometry(2.2, 2.2);
+    const plateMat = new THREE.MeshBasicMaterial({
+      map: logoTexture,
+      transparent: true,
+      opacity: 0.28,
+      side: THREE.DoubleSide
+    });
+    const logoPlate = new THREE.Mesh(plateGeo, plateMat);
+    group.add(logoPlate);
 
-    const core = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(2.05, 1),
-      new THREE.MeshBasicMaterial({ color: 0xf5c451, wireframe: true, transparent: true, opacity: 0.36 })
-    );
-    lattice.add(core);
+    const ringGeo = new THREE.TorusGeometry(1.55, 0.025, 16, 80);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0x38BDF8, transparent: true, opacity: 0.35 });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    group.add(ring);
 
-    const outerRing = new THREE.Mesh(
-      new THREE.TorusGeometry(3.25, 0.035, 16, 128),
-      new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.58 })
-    );
-    outerRing.rotation.x = Math.PI / 3;
-    lattice.add(outerRing);
+    scene.add(group);
 
-    const innerRing = new THREE.Mesh(
-      new THREE.TorusGeometry(2.62, 0.024, 14, 96),
-      new THREE.MeshBasicMaterial({ color: 0xfff0b8, transparent: true, opacity: 0.35 })
-    );
-    innerRing.rotation.y = Math.PI / 4;
-    lattice.add(innerRing);
-
-    const particleCount = 540;
-    const positions = new Float32Array(particleCount * 3);
-    for (let i = 0; i < particleCount; i++) {
-      const r = 2.8 + Math.random() * 5.6;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-      positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-      positions[i * 3 + 2] = r * Math.cos(phi);
+    function animate() {
+      requestAnimationFrame(animate);
+      group.rotation.y += 0.003;
+      ring.rotation.x += 0.002;
+      ring.rotation.z -= 0.0015;
+      renderer.render(scene, camera);
     }
-    const ptsGeo = new THREE.BufferGeometry();
-    ptsGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    const particles = new THREE.Points(
-      ptsGeo,
-      new THREE.PointsMaterial({ color: 0xffe699, size: 0.068, transparent: true, opacity: 0.78 })
-    );
-    lattice.add(particles);
+    animate();
 
-    let pointerX = 0;
-    let pointerY = 0;
-    let pulseBoost = 0;
-    let modeIndex = 0;
-    const MODES = ["Harmonic Core", "Orbital Lock", "Quantum Surge"];
-
-    window.addEventListener("pointermove", (e) => {
-      pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
-      pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
-    }, { passive: true });
-
-    const meterEl = document.getElementById("scroll-meter");
-    const scrollReadout = document.getElementById("scroll-readout");
-    function updateScrollTelemetry() {
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const pct = Math.min(100, Math.max(0, Math.round((window.scrollY / maxScroll) * 100)));
-      meterEl.style.width = `${pct}%`;
-      scrollReadout.textContent = `${pct}%`;
-      camera.position.z = 8.2 - (pct / 100) * 2.1;
-    }
-    window.addEventListener("scroll", updateScrollTelemetry, { passive: true });
-    updateScrollTelemetry();
-
-    window.addEventListener("resize", () => {
+    window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
+  })();
 
-    const clock = new THREE.Clock();
-    let frameCount = 0;
-    let lastFpsSample = performance.now();
-    const fpsEl = document.getElementById("fps-readout");
+  function acceptLocalWorkspace() {
+    localStorage.setItem('anthocode_v7_storage_accepted', 'true');
+    document.getElementById('consent-modal').classList.remove('open');
+  }
 
-    function animate() {
-      requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
-      pulseBoost *= 0.94;
-
-      const speed = 1 + modeIndex * 0.45 + pulseBoost * 1.8;
-      core.rotation.y = t * 0.24 * speed + pointerX * 0.45;
-      core.rotation.x = t * 0.14 * speed - pointerY * 0.35;
-      outerRing.rotation.z = -t * 0.22 * speed;
-      innerRing.rotation.x = t * 0.19 * speed;
-      particles.rotation.y = -t * 0.08 * speed + pointerX * 0.22;
-
-      const scale = 1 + Math.sin(t * 2.2) * 0.04 + pulseBoost * 0.22;
-      core.scale.setScalar(scale);
-
-      renderer.render(scene, camera);
-
-      frameCount++;
-      const now = performance.now();
-      if (now - lastFpsSample >= 900) {
-        fpsEl.textContent = `${Math.max(1, Math.round((frameCount * 1000) / (now - lastFpsSample)))} FPS`;
-        frameCount = 0;
-        lastFpsSample = now;
-      }
+  setTimeout(() => {
+    if (!localStorage.getItem('anthocode_v7_storage_accepted')) {
+      document.getElementById('consent-modal').classList.add('open');
     }
-    animate();
-
-    // Example tabs
-    const SNIPPETS = {
-      sync: `import { saveAndSync } from "./functions/FIREBASE_CONFIG.js";
-
-await saveAndSync("projects/anthocode-studio-lab", {
-  entry: "index.html",
-  updatedAt: Date.now()
-});`,
-      vfs: `const snapshot = {
-  "index.html": "<!-- Royal Gold & Purple Landing -->",
-  "functions/FIREBASE_CONFIG.js": "// Strict FIREBASE_CONFIG loader"
-};
-localStorage.setItem("anthocode_vfs_snapshot", JSON.stringify(snapshot));`,
-      broadcast: `const bus = new BroadcastChannel("gtech_anthoflock_firebase_sync");
-bus.postMessage({ type: "vfs_update", source: "index.html" });`,
-      sandbox: `// Isolated iframe runtime interceptor
-window.addEventListener("error", (err) => {
-  parent.postMessage({ kind: "sandbox_error", message: err.message }, "*");
-});`
-    };
-
-    const preview = document.getElementById("code-preview");
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        preview.textContent = SNIPPETS[btn.dataset.key] || SNIPPETS.sync;
-      });
-    });
-
-    // Interactive JS logic simulator
-    let queuedWrites = 0;
-    const queueEl = document.getElementById("queue-readout");
-    const modeEl = document.getElementById("lattice-mode-readout");
-    const simOut = document.getElementById("sim-output");
-    const statusEl = document.getElementById("vfs-status");
-
-    document.getElementById("pulse-lattice-btn").addEventListener("click", () => {
-      pulseBoost = 1.0;
-      modeIndex = (modeIndex + 1) % MODES.length;
-      modeEl.textContent = MODES[modeIndex];
-      simOut.textContent = `Status: Lattice surged into ${MODES[modeIndex]}.`;
-    });
-
-    document.getElementById("queue-sync-btn").addEventListener("click", () => {
-      queuedWrites += 1;
-      queueEl.textContent = `${queuedWrites} Queued`;
-      statusEl.textContent = "● Offline Buffered";
-      simOut.textContent = `Status: Buffered draft #${queuedWrites} locally.`;
-    });
-
-    document.getElementById("flush-sync-btn").addEventListener("click", () => {
-      const flushed = queuedWrites;
-      queuedWrites = 0;
-      queueEl.textContent = "0 Queued";
-      statusEl.textContent = "● Synced Live";
-      simOut.textContent = flushed > 0
-        ? `Status: Flushed ${flushed} queued write(s) to sync pipeline.`
-        : "Status: Queue already clean.";
-      if ("BroadcastChannel" in window) {
-        new BroadcastChannel("gtech_anthoflock_firebase_sync").postMessage({ type: "synced", flushed });
-      }
-    });
-  </script>
+  }, 120000);
+</script>
 </body>
 </html>
