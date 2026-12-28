@@ -1,1 +1,8 @@
-Judy
+{
+  "lang": "javascript",
+  "snippets": {
+    "cl": "console.log($1);",
+    "fn": "function $1($2) {\n  $3\n}",
+    "imp": "import { $1 } from '$2';"
+  }
+}
