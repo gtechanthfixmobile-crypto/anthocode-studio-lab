@@ -1,1 +1,5 @@
-is so of
+{
+  "language": "python",
+  "keywords": ["def", "class", "return", "import", "from", "as", "if", "elif", "else", "for", "in", "while", "try", "except", "with", "pass", "lambda", "True", "False", "None"],
+  "symbols": [":", "(", ")", "[", "]", "{", "}", "=", "==", "!=", ",", ".", "#"]
+}
