@@ -1,1 +1,5 @@
-if do of
+{
+  "language": "css",
+  "keywords": ["display", "flex", "grid", "position", "color", "background", "margin", "padding", "border", "font-size", "width", "height", "animation", "transition", "transform"],
+  "symbols": ["{", "}", ":", ";", ".", "#", "@", "--", "()", ","]
+}
