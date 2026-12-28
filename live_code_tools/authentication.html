@@ -20,18 +20,20 @@
     h2{font-size:1.35rem;background:linear-gradient(90deg,var(--gold),var(--cyan),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
     .sub{font-size:0.84rem;color:var(--muted);margin-bottom:20px;line-height:1.45;}
     .toggle-group{display:flex;background:var(--bg);border-radius:9px;padding:4px;margin-bottom:20px;border:1px solid var(--border);}
-    .toggle-btn{flex:1;padding:9px;background:transparent;border:none;color:var(--muted);font-weight:700;font-size:0.85rem;cursor:pointer;border-radius:6px;transition:.2s;}
+    .toggle-btn{flex:1;padding:9px;background:transparent;border:none;color:var(--muted);font-weight:700;font-size:0.85rem;cursor:pointer;border-radius:6px;transition:.2s;display:flex;align-items:center;justify-content:center;gap:6px;}
     .toggle-btn.active{background:var(--surface);color:var(--gold);}
     .field{margin-bottom:14px;}
-    label{display:block;font-size:0.78rem;font-weight:700;margin-bottom:6px;color:var(--text);}
+    label{display:flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:700;margin-bottom:6px;color:var(--text);}
     input,textarea{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:12px;color:var(--text);font-size:0.92rem;outline:none;}
     textarea{min-height:110px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:0.8rem;resize:vertical;}
     input:focus,textarea:focus{border-color:var(--cyan);}
     button{width:100%;padding:12px;border:none;border-radius:9px;font-weight:700;font-size:0.92rem;cursor:pointer;transition:opacity .2s;}
     button:disabled{opacity:.6;cursor:not-allowed;}
-    button.submit{background:linear-gradient(120deg,#D99B26,#7C4DFF,#1D4ED8);color:#fff;margin-top:6px;}
+    button.submit{background:linear-gradient(120deg,#D99B26,#7C4DFF,#1D4ED8);color:#fff;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:8px;}
     button.google{background:var(--surface);border:1px solid var(--border);color:var(--text);display:flex;align-items:center;justify-content:center;gap:10px;}
-    button.secondary{background:var(--surface);border:1px solid var(--border);color:var(--gold);margin-top:10px;}
+    button.secondary{background:var(--surface);border:1px solid var(--border);color:var(--gold);margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;}
+    .ui-icon{width:18px;height:18px;object-fit:contain;flex-shrink:0;}
+    .ui-icon-sm{width:14px;height:14px;object-fit:contain;flex-shrink:0;}
     .divider{text-align:center;margin:18px 0;font-size:0.75rem;color:var(--muted);letter-spacing:1px;}
     .status-box{margin-top:14px;padding:11px 13px;border-radius:8px;font-size:0.8rem;display:none;border:1px solid var(--border);background:var(--bg);line-height:1.45;}
     .status-box.show{display:block;}
@@ -41,7 +43,7 @@
     .setup-panel.show{display:block;}
     .setup-panel p{font-size:0.78rem;color:var(--muted);margin-bottom:10px;line-height:1.45;}
     .footer-links{display:flex;justify-content:space-between;margin-top:18px;font-size:0.78rem;}
-    .footer-links a{color:var(--cyan);text-decoration:none;}
+    .footer-links a{color:var(--cyan);text-decoration:none;display:inline-flex;align-items:center;gap:5px;}
     .footer-links a:hover{text-decoration:underline;}
   </style>
 </head>
@@ -57,11 +59,23 @@
     <p class="sub" id="auth-sub">Sign in with email and password or Google to sync your workspace profile.</p>
 
     <div class="toggle-group" role="tablist">
-      <button type="button" class="toggle-btn active" id="tab-in" onclick="setMode('in')">Sign In</button>
-      <button type="button" class="toggle-btn" id="tab-up" onclick="setMode('up')">Sign Up</button>
+      <button type="button" class="toggle-btn active" id="tab-in" onclick="setMode('in')">
+        <img class="ui-icon-sm" src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/log-in.svg" alt="" onerror="this.style.display='none'">
+        <span>Sign In</span>
+      </button>
+      <button type="button" class="toggle-btn" id="tab-up" onclick="setMode('up')">
+        <img class="ui-icon-sm" src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/user-plus.svg" alt="" onerror="this.style.display='none'">
+        <span>Sign Up</span>
+      </button>
     </div>
 
     <button type="button" class="google" id="google-btn" onclick="authGoogle()">
+      <img
+        class="ui-icon"
+        src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+        alt="Google"
+        onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/google.svg';"
+      >
       <span>Continue with Google</span>
     </button>
 
@@ -69,14 +83,23 @@
 
     <form id="auth-form" onsubmit="authEmail(event)">
       <div class="field">
-        <label for="email">Email Address</label>
+        <label for="email">
+          <img class="ui-icon-sm" src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/mail.svg" alt="" onerror="this.style.display='none'">
+          <span>Email Address</span>
+        </label>
         <input type="email" id="email" required autocomplete="email" placeholder="developer@anthocode.io">
       </div>
       <div class="field">
-        <label for="password">Password</label>
+        <label for="password">
+          <img class="ui-icon-sm" src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/lock.svg" alt="" onerror="this.style.display='none'">
+          <span>Password</span>
+        </label>
         <input type="password" id="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters">
       </div>
-      <button type="submit" class="submit" id="submit-btn">Sign In to Studio Lab</button>
+      <button type="submit" class="submit" id="submit-btn">
+        <img class="ui-icon-sm" src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/shield-check.svg" alt="" onerror="this.style.display='none'">
+        <span>Sign In to Studio Lab</span>
+      </button>
     </form>
 
     <div class="status-box" id="status-box" role="status"></div>
@@ -87,27 +110,48 @@
         <label for="config-json">Firebase Config JSON</label>
         <textarea id="config-json" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"...","projectId":"...","appId":"..."}'></textarea>
       </div>
-      <button type="button" class="secondary" onclick="saveManualConfig()">Save &amp; Connect Firebase</button>
+      <button type="button" class="secondary" onclick="saveManualConfig()">
+        <img class="ui-icon-sm" src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/cloud-cog.svg" alt="" onerror="this.style.display='none'">
+        <span>Save &amp; Connect Firebase</span>
+      </button>
     </div>
 
     <div class="footer-links">
-      <a href="anthocode_studio_lab_preview/anthocode_studio_lab.html">Open Studio Lab</a>
-      <a href="terms%20&amp;%20conditions.html">Terms &amp; Conditions</a>
+      <a href="anthocode_studio_lab_preview/anthocode_studio_lab.html">
+        <img class="ui-icon-sm" src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/layout-grid.svg" alt="" onerror="this.style.display='none'">
+        <span>Open Studio Lab</span>
+      </a>
+      <a href="terms%20&amp;%20conditions.html">
+        <img class="ui-icon-sm" src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/file-text.svg" alt="" onerror="this.style.display='none'">
+        <span>Terms &amp; Conditions</span>
+      </a>
     </div>
   </div>
 
   <script type="module">
+    import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js';
     import {
-      initFirebase,
-      setFirebaseConfigJson,
-      authActions,
-      saveAndSync,
-      flushOfflineQueue
-    } from '../../functions/FIREBASE_CONFIG.js';
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      setPersistence,
+      browserLocalPersistence
+    } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js';
+    import { getDatabase, ref, update } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js';
 
     const AUTH_SESSION_KEY = 'anthocode_v7_auth';
+    const MANUAL_CONFIG_KEY = 'anthocode_v7_fb_config';
     const LAB_TARGET = 'anthocode_studio_lab_preview/anthocode_studio_lab.html';
+    const CONFIG_ENDPOINTS = ['/api/FIREBASE_CONFIG', '../../functions/FIREBASE_CONFIG.js'];
+
     let mode = 'in';
+    let fbApp = null;
+    let fbAuth = null;
+    let fbDb = null;
     let fbReady = false;
 
     const statusBox = document.getElementById('status-box');
@@ -137,7 +181,7 @@
       document.getElementById('auth-sub').textContent = mode === 'in'
         ? 'Sign in with email and password or Google to sync your workspace profile.'
         : 'Create your account with email and password (or Google) to link cloud sync.';
-      submitBtn.textContent = mode === 'in' ? 'Sign In to Studio Lab' : 'Create Account';
+      submitBtn.querySelector('span').textContent = mode === 'in' ? 'Sign In to Studio Lab' : 'Create Account';
       document.getElementById('password').setAttribute('autocomplete', mode === 'in' ? 'current-password' : 'new-password');
     };
 
@@ -155,44 +199,92 @@
 
     async function completeAuth(user) {
       saveLocalSession(user);
-      if (fbReady && user && user.uid) {
+      if (fbReady && fbDb && user && user.uid) {
         try {
-          await saveAndSync(`users/${user.uid}`, {
+          await update(ref(fbDb, `users/${user.uid}`), {
             uid: user.uid,
             email: user.email || '',
             displayName: user.displayName || (user.email ? user.email.split('@')[0] : 'Developer'),
             lastLogin: Date.now()
-          }, { mode: 'update' });
-          await flushOfflineQueue();
+          });
         } catch (err) {
-          setStatus('Signed in locally; sync queued: ' + (err.message || err), 'err');
+          setStatus('Signed in; profile sync will retry later: ' + (err.message || err), 'err');
         }
       }
       setStatus('Authenticated! Redirecting to Studio Lab...', 'ok');
       setTimeout(() => { window.location.href = LAB_TARGET; }, 350);
     }
 
+    async function fetchRemoteFirebaseConfig() {
+      for (const endpoint of CONFIG_ENDPOINTS) {
+        try {
+          const res = await fetch(endpoint, {
+            method: 'GET',
+            credentials: 'same-origin',
+            cache: 'no-store'
+          });
+          if (!res.ok) continue;
+          const payload = await res.json();
+          const cfg = payload && payload.config ? payload.config : payload;
+          if (cfg && cfg.apiKey && cfg.projectId) {
+            return cfg;
+          }
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    async function initFirebaseRuntime(explicitConfig = null) {
+      let config = explicitConfig;
+      if (!config) {
+        config = await fetchRemoteFirebaseConfig();
+      }
+      if (!config) {
+        try {
+          const cached = localStorage.getItem(MANUAL_CONFIG_KEY);
+          if (cached) config = JSON.parse(cached);
+        } catch (_) {}
+      }
+      if (!config || !config.apiKey || !config.projectId) {
+        throw new Error('Firebase config unavailable from server function or local storage.');
+      }
+
+      fbApp = getApps().length ? getApp() : initializeApp(config);
+      fbAuth = getAuth(fbApp);
+      await setPersistence(fbAuth, browserLocalPersistence);
+      if (config.databaseURL) {
+        fbDb = getDatabase(fbApp, config.databaseURL);
+      } else {
+        fbDb = getDatabase(fbApp);
+      }
+      fbReady = true;
+      toggleSetupPanel(false);
+    }
+
     function ensureAuthReady() {
-      if (!fbReady) {
+      if (!fbReady || !fbAuth) {
         toggleSetupPanel(true);
-        setStatus('Firebase config not detected yet. Paste your JSON config below or inject it at deploy time.', 'err');
+        setStatus('Firebase is not initialized yet. Check /api/FIREBASE_CONFIG or paste JSON below.', 'err');
         return false;
       }
       return true;
     }
 
-    window.saveManualConfig = function saveManualConfig() {
+    window.saveManualConfig = async function saveManualConfig() {
       const raw = document.getElementById('config-json').value.trim();
       if (!raw) {
         return setStatus('Paste a valid Firebase JSON object first.', 'err');
       }
       try {
-        setFirebaseConfigJson(raw, { persistLocal: true });
-        fbReady = true;
-        toggleSetupPanel(false);
-        setStatus('Firebase connected and saved locally. You can sign in now.', 'ok');
+        const parsed = JSON.parse(raw);
+        localStorage.setItem(MANUAL_CONFIG_KEY, JSON.stringify(parsed));
+        setBusy(true);
+        await initFirebaseRuntime(parsed);
+        setStatus('Firebase connected. You can sign in now.', 'ok');
       } catch (err) {
         setStatus('Invalid config JSON: ' + (err.message || err), 'err');
+      } finally {
+        setBusy(false);
       }
     };
 
@@ -210,13 +302,13 @@
       try {
         let cred;
         if (mode === 'up') {
-          cred = await authActions.signUpEmail(email, password);
+          cred = await createUserWithEmailAndPassword(fbAuth, email, password);
         } else {
           try {
-            cred = await authActions.signInEmail(email, password);
+            cred = await signInWithEmailAndPassword(fbAuth, email, password);
           } catch (err) {
-            if (err && (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential')) {
-              cred = await authActions.signUpEmail(email, password);
+            if (err && err.code === 'auth/user-not-found') {
+              cred = await createUserWithEmailAndPassword(fbAuth, email, password);
             } else {
               throw err;
             }
@@ -234,25 +326,42 @@
       if (!ensureAuthReady()) return;
 
       setBusy(true);
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+
       try {
-        const cred = await authActions.signInGoogle();
+        const cred = await signInWithPopup(fbAuth, provider);
         await completeAuth(cred.user);
       } catch (err) {
-        setStatus('Google sign-in failed: ' + (err.message || err.code || err), 'err');
+        const code = err && err.code ? err.code : '';
+        if (
+          code === 'auth/popup-blocked' ||
+          code === 'auth/operation-not-supported-in-this-environment' ||
+          code === 'auth/cancelled-popup-request'
+        ) {
+          setStatus('Popup blocked on this device; redirecting to Google...', 'ok');
+          await signInWithRedirect(fbAuth, provider);
+          return;
+        }
+        setStatus(`Google sign-in failed (${code || 'error'}): ${err.message || err}`, 'err');
       } finally {
         setBusy(false);
       }
     };
 
+    setBusy(true);
     try {
-      initFirebase();
-      fbReady = true;
-      toggleSetupPanel(false);
-      flushOfflineQueue().catch(() => {});
-    } catch (_) {
+      await initFirebaseRuntime();
+      const redirectCred = await getRedirectResult(fbAuth);
+      if (redirectCred && redirectCred.user) {
+        await completeAuth(redirectCred.user);
+      }
+    } catch (err) {
       fbReady = false;
       toggleSetupPanel(true);
-      setStatus('Firebase config not detected yet. Check functions/FIREBASE_CONFIG.js or paste JSON below.', 'err');
+      setStatus('Firebase config not detected yet: ' + (err.message || err), 'err');
+    } finally {
+      setBusy(false);
     }
 
     document.getElementById('auth-logo').addEventListener('error', function () {
