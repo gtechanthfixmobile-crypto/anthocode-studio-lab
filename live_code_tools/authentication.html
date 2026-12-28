@@ -59,11 +59,14 @@
     .ui-icon{width:18px;height:18px;object-fit:contain;flex-shrink:0;}
     .ui-icon-sm{width:14px;height:14px;object-fit:contain;flex-shrink:0;}
     .divider{text-align:center;margin:18px 0;font-size:0.75rem;color:var(--muted);letter-spacing:1px;}
-    .status-box{margin-top:14px;padding:11px 13px;border-radius:10px;font-size:0.8rem;display:none;border:1px solid var(--border);background:var(--bg);line-height:1.45;word-break:break-word;white-space:pre-wrap;}
+    .status-box{margin-top:14px;padding:11px 13px;border-radius:10px;font-size:0.78rem;display:none;border:1px solid var(--border);background:var(--bg);line-height:1.45;word-break:break-word;white-space:pre-wrap;max-height:240px;overflow:auto;}
     .status-box.show{display:block;}
     .status-box.err{border-color:rgba(255,83,112,.55);color:var(--danger);}
     .status-box.ok{border-color:rgba(52,211,153,.55);color:var(--success);}
     .status-box.warn{border-color:rgba(251,191,36,.55);color:var(--warn);}
+    .diag-actions{display:none;gap:8px;margin-top:8px;}
+    .diag-actions.show{display:flex;}
+    .diag-btn{flex:1;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.75rem;font-weight:600;cursor:pointer;}
     .meta-row{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:0.78rem;}
     .link-btn{background:none;border:none;color:var(--cyan);font-weight:600;cursor:pointer;padding:0;text-decoration:none;}
     .link-btn:hover{text-decoration:underline;}
@@ -149,6 +152,10 @@
     </form>
 
     <div class="status-box" id="status-box" role="status"></div>
+    <div class="diag-actions" id="diag-actions">
+      <button type="button" class="diag-btn" id="retry-config-btn">Retry Config Fetch</button>
+      <button type="button" class="diag-btn" id="copy-diag-btn">Copy Diagnostics</button>
+    </div>
 
     <div class="meta-row">
       <button type="button" class="link-btn" id="reset-btn" onclick="sendPasswordReset()">Forgot password?</button>
@@ -177,7 +184,6 @@
     const SYNC_QUEUE_KEY = 'anthocode_v7_sync_queue';
     const LAB_TARGET = 'anthocode_studio_lab_preview/anthocode_studio_lab.html';
     const CONFIG_ENDPOINT = '/api/FIREBASE_CONFIG';
-    // Must match FIREBASE_CONFIG_TOKEN on Vercel if the endpoint requires Bearer auth
     const CONFIG_BEARER_TOKEN = '';
 
     let mode = 'in';
@@ -187,8 +193,12 @@
     let fbReady = false;
     let isBusy = false;
     let redirectingToLab = false;
+    const diagHistory = [];
 
     const statusBox = document.getElementById('status-box');
+    const diagActions = document.getElementById('diag-actions');
+    const retryConfigBtn = document.getElementById('retry-config-btn');
+    const copyDiagBtn = document.getElementById('copy-diag-btn');
     const submitBtn = document.getElementById('submit-btn');
     const googleBtn = document.getElementById('google-btn');
     const authDivider = document.getElementById('auth-divider');
@@ -197,13 +207,43 @@
     const confirmField = document.getElementById('confirm-field');
     const confirmPasswordInput = document.getElementById('confirm-password');
 
+    function recordDiag(stage, detail) {
+      const ts = new Date().toISOString().split('T')[1].slice(0, 12);
+      diagHistory.push(`[${ts}] ${stage}: ${detail}`);
+      if (diagHistory.length > 40) diagHistory.shift();
+    }
+
     function setStatus(msg, kind = 'ok', showPrompt = false) {
-      statusBox.textContent = msg;
+      recordDiag(kind.toUpperCase(), msg);
+      statusBox.textContent = diagHistory.join('\n');
       statusBox.className = `status-box show ${kind}`;
+      diagActions.classList.add('show');
       if (showPrompt) {
         alert(msg);
       }
     }
+
+    window.addEventListener('error', (event) => {
+      const detail = `${event.message || 'Script error'} @ ${event.filename || 'inline'}:${event.lineno || 0}`;
+      setStatus(`UNCAUGHT ERROR: ${detail}`, 'err', true);
+    });
+
+    window.addEventListener('unhandledrejection', (event) => {
+      const reason = event.reason instanceof Error
+        ? `${event.reason.name}: ${event.reason.message}`
+        : String(event.reason || 'Unhandled promise rejection');
+      setStatus(`PROMISE REJECTION: ${reason}`, 'err', true);
+    });
+
+    copyDiagBtn.addEventListener('click', async () => {
+      const text = diagHistory.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatus('Diagnostics copied to clipboard.', 'ok');
+      } catch {
+        prompt('Copy diagnostics:', text);
+      }
+    });
 
     function syncButtonState() {
       submitBtn.disabled = isBusy;
@@ -282,14 +322,17 @@
 
     async function fetchServerConfig() {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 8000);
+      const timer = setTimeout(() => controller.abort(), 10000);
+      const url = new URL(CONFIG_ENDPOINT, window.location.origin).toString();
+      setStatus(`POST ${url} (token:${CONFIG_BEARER_TOKEN ? 'set' : 'empty'})`, 'warn');
+
       try {
         const headers = { 'Accept': 'application/json' };
         if (CONFIG_BEARER_TOKEN) {
           headers['Authorization'] = `Bearer ${CONFIG_BEARER_TOKEN}`;
         }
 
-        const res = await fetch(CONFIG_ENDPOINT, {
+        const res = await fetch(url, {
           method: 'POST',
           credentials: 'same-origin',
           cache: 'no-store',
@@ -298,18 +341,33 @@
         });
         clearTimeout(timer);
 
+        const contentType = res.headers.get('content-type') || 'unknown';
+        const rawText = await res.text().catch(() => '');
+        recordDiag('HTTP', `${res.status} ${contentType} len=${rawText.length}`);
+
         if (!res.ok) {
-          const text = await res.text().catch(() => '');
-          throw new Error(`HTTP ${res.status} from ${CONFIG_ENDPOINT}${text ? ': ' + text.slice(0, 120) : ''}`);
+          throw new Error(`HTTP ${res.status} (${contentType}): ${rawText.slice(0, 240) || '<empty body>'}`);
         }
-        const data = await res.json();
+
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          throw new Error(`Non-JSON response (${contentType}): ${rawText.slice(0, 240)}`);
+        }
+
         const cfg = data?.config || data?.firebaseConfig || (data?.apiKey ? data : null);
         if (!cfg || !cfg.apiKey || !cfg.authDomain || !cfg.projectId) {
-          throw new Error('Incomplete Firebase config returned by /api/FIREBASE_CONFIG.');
+          throw new Error(`Incomplete config keys: ${Object.keys(data || {}).join(',') || 'none'}`);
         }
+        setStatus(`Config OK (projectId=${cfg.projectId})`, 'ok');
         return cfg;
       } catch (err) {
         clearTimeout(timer);
+        const msg = err?.name === 'AbortError'
+          ? `Timeout after 10s calling ${url}`
+          : `${err?.name || 'Error'}: ${err?.message || String(err)}`;
+        setStatus(`FETCH FAILED -> ${msg}`, 'err', true);
         throw err;
       }
     }
@@ -352,7 +410,7 @@
           await flushProfileQueue();
         } catch (dbErr) {
           enqueueProfileSync(user.uid, profilePayload);
-          setStatus(`Signed in, but Realtime Database sync failed [${dbErr.code || 'db-error'}]: ${dbErr.message}`, 'warn', true);
+          setStatus(`DB sync failed [${dbErr.code || 'db-error'}]: ${dbErr.message}`, 'warn', true);
         }
       } else {
         enqueueProfileSync(user.uid, profilePayload);
@@ -380,7 +438,7 @@
     window.authEmail = async function authEmail(e) {
       e.preventDefault();
       if (!fbReady || !fbAuth) {
-        return setStatus('Firebase is not initialized yet. Check /api/FIREBASE_CONFIG error and reload.', 'err', true);
+        return setStatus('Firebase not ready. See diagnostics above.', 'err', true);
       }
 
       const email = emailInput.value.trim().toLowerCase();
@@ -415,7 +473,7 @@
         return setStatus('Use Email & Password to create a new account.', 'warn');
       }
       if (!fbReady || !fbAuth) {
-        return setStatus('Firebase is not initialized yet. Check /api/FIREBASE_CONFIG error and reload.', 'err', true);
+        return setStatus('Firebase not ready. See diagnostics above.', 'err', true);
       }
 
       setBusy(true);
@@ -432,7 +490,7 @@
           code === 'auth/operation-not-supported-in-this-environment' ||
           code === 'auth/cancelled-popup-request'
         ) {
-          setStatus('Popup blocked on this device; redirecting to Google...', 'warn');
+          setStatus(`Popup fallback -> redirect (${code})`, 'warn');
           await signInWithRedirect(fbAuth, provider);
           return;
         }
@@ -444,7 +502,7 @@
 
     window.sendPasswordReset = async function sendPasswordReset() {
       if (!fbReady || !fbAuth) {
-        return setStatus('Firebase is not initialized yet.', 'err', true);
+        return setStatus('Firebase not ready. See diagnostics above.', 'err', true);
       }
       const email = emailInput.value.trim().toLowerCase();
       if (!email) {
@@ -471,36 +529,43 @@
       this.src = '../../assets/image_40738317%20(1).jpg';
     });
 
-    // Boot sequence
-    setBusy(true);
-    try {
-      const config = await fetchServerConfig();
+    async function bootAuth() {
+      setBusy(true);
+      try {
+        const config = await fetchServerConfig();
 
-      fbApp = getApps().length ? getApp() : initializeApp(config);
-      fbAuth = getAuth(fbApp);
-      await setPersistence(fbAuth, browserLocalPersistence);
-      fbDb = config.databaseURL ? getDatabase(fbApp, config.databaseURL) : getDatabase(fbApp);
-      fbReady = true;
+        fbApp = getApps().length ? getApp() : initializeApp(config);
+        fbAuth = getAuth(fbApp);
+        await setPersistence(fbAuth, browserLocalPersistence);
+        fbDb = config.databaseURL ? getDatabase(fbApp, config.databaseURL) : getDatabase(fbApp);
+        fbReady = true;
 
-      await flushProfileQueue();
+        await flushProfileQueue();
 
-      const redirectCred = await getRedirectResult(fbAuth);
-      if (redirectCred && redirectCred.user) {
-        await completeAuth(redirectCred.user, 'google_redirect');
-        return;
-      }
-
-      onAuthStateChanged(fbAuth, (user) => {
-        if (user && !redirectingToLab) {
-          completeAuth(user, 'session_restore').catch(() => {});
+        const redirectCred = await getRedirectResult(fbAuth);
+        if (redirectCred && redirectCred.user) {
+          await completeAuth(redirectCred.user, 'google_redirect');
+          return;
         }
-      });
-    } catch (err) {
-      fbReady = false;
-      setStatus(`INIT ERROR: ${err && err.message ? err.message : String(err)}`, 'err', true);
-    } finally {
-      setBusy(false);
+
+        onAuthStateChanged(fbAuth, (user) => {
+          if (user && !redirectingToLab) {
+            completeAuth(user, 'session_restore').catch(() => {});
+          }
+        });
+      } catch (err) {
+        fbReady = false;
+        setStatus(`INIT ERROR: ${err?.stack || err?.message || String(err)}`, 'err', false);
+      } finally {
+        setBusy(false);
+      }
     }
+
+    retryConfigBtn.addEventListener('click', () => {
+      bootAuth();
+    });
+
+    bootAuth();
   </script>
 </body>
 </html>
