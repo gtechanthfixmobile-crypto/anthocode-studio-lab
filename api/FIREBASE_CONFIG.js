@@ -6,12 +6,6 @@ export default function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const expectedToken = process.env.FIREBASE_CONFIG_TOKEN;
-  const authHeader = req.headers.authorization || "";
-  if (!expectedToken || authHeader !== `Bearer ${expectedToken}`) {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
-
   const rawConfig = process.env.FIREBASE_CONFIG;
   if (!rawConfig) {
     return res.status(500).json({ error: "Missing FIREBASE_CONFIG" });
