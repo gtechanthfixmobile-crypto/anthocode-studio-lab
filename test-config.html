@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Config · AnthoCode Studio Lab</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f5f7fb;
+      color: #111827;
+      margin: 0;
+      padding: 20px;
+    }
+    .box {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      padding: 18px;
+    }
+    button {
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    pre {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>FIREBASE_CONFIG Diagnostic Test</h2>
+    <p>Fetches <code>/api/test-config</code> with no token and prints the raw response.</p>
+    <button id="run-btn" type="button">Run Test</button>
+    <pre id="out">Waiting...</pre>
+  </div>
+
+  <script>
+    const out = document.getElementById('out');
+    const runBtn = document.getElementById('run-btn');
+
+    async function runTest() {
+      out.textContent = 'Fetching /api/test-config ...';
+      try {
+        const res = await fetch('/api/test-config', { cache: 'no-store' });
+        const text = await res.text();
+        let formatted = text;
+        try {
+          formatted = JSON.stringify(JSON.parse(text), null, 2);
+        } catch (_) {}
+        out.textContent = `HTTP ${res.status}\n\n${formatted}`;
+      } catch (err) {
+        out.textContent = `FETCH ERROR: ${err && err.message ? err.message : String(err)}`;
+      }
+    }
+
+    runBtn.addEventListener('click', runTest);
+    runTest();
+  </script>
+</body>
+</html>
