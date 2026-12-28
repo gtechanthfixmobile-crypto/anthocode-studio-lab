@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Authentication · AnthoCode Studio Lab</title>
   <meta name="theme-color" content="#070A14">
   <link rel="icon" type="image/jpeg" href="../../assets/AnthoCodeSL-brand-logo.jpg">
@@ -191,7 +191,8 @@
     let fbDb = null;
     let fbReady = false;
     let isBusy = false;
-    let redirectingToLab = false;
+    let authTransitionLock = false;
+    let authUnsubscribe = null;
     const diagHistory = [];
 
     const statusBox = document.getElementById('status-box');
@@ -212,26 +213,23 @@
       if (diagHistory.length > 40) diagHistory.shift();
     }
 
-    function setStatus(msg, kind = 'ok', showPrompt = false) {
+    function setStatus(msg, kind = 'ok') {
       recordDiag(kind.toUpperCase(), msg);
       statusBox.textContent = diagHistory.join('\n');
       statusBox.className = `status-box show ${kind}`;
       diagActions.classList.add('show');
-      if (showPrompt) {
-        alert(msg);
-      }
     }
 
     window.addEventListener('error', (event) => {
       const detail = `${event.message || 'Script error'} @ ${event.filename || 'inline'}:${event.lineno || 0}`;
-      setStatus(`UNCAUGHT ERROR: ${detail}`, 'err', true);
+      setStatus(`UNCAUGHT ERROR: ${detail}`, 'err');
     });
 
     window.addEventListener('unhandledrejection', (event) => {
       const reason = event.reason instanceof Error
         ? `${event.reason.name}: ${event.reason.message}`
         : String(event.reason || 'Unhandled promise rejection');
-      setStatus(`PROMISE REJECTION: ${reason}`, 'err', true);
+      setStatus(`PROMISE REJECTION: ${reason}`, 'err');
     });
 
     copyDiagBtn.addEventListener('click', async () => {
@@ -245,8 +243,8 @@
     });
 
     function syncButtonState() {
-      submitBtn.disabled = isBusy;
-      googleBtn.disabled = isBusy || mode === 'up';
+      submitBtn.disabled = isBusy || !fbReady;
+      googleBtn.disabled = isBusy || !fbReady || mode === 'up';
     }
 
     function setBusy(busy) {
@@ -361,7 +359,7 @@
         const msg = err?.name === 'AbortError'
           ? `Timeout after 10s calling ${url}`
           : `${err?.name || 'Error'}: ${err?.message || String(err)}`;
-        setStatus(`FETCH FAILED -> ${msg}`, 'err', true);
+        setStatus(`FETCH FAILED -> ${msg}`, 'err');
         throw err;
       }
     }
@@ -379,8 +377,9 @@
     }
 
     async function completeAuth(user, methodLabel) {
-      if (!user || redirectingToLab) return;
-      redirectingToLab = true;
+      if (!user || authTransitionLock) return;
+      authTransitionLock = true;
+      setBusy(true);
       saveLocalSession(user);
 
       const now = Date.now();
@@ -404,14 +403,15 @@
           await flushProfileQueue();
         } catch (dbErr) {
           enqueueProfileSync(user.uid, profilePayload);
-          setStatus(`DB sync failed [${dbErr.code || 'db-error'}]: ${dbErr.message}`, 'warn', true);
+          setStatus(`DB sync queued [${dbErr.code || 'db-error'}]: ${dbErr.message}`, 'warn');
         }
       } else {
         enqueueProfileSync(user.uid, profilePayload);
       }
 
+      const targetUrl = new URL(LAB_TARGET, window.location.href).toString();
       setStatus('Authenticated. Redirecting...', 'ok');
-      setTimeout(() => { window.location.replace(LAB_TARGET); }, 350);
+      setTimeout(() => { window.location.replace(targetUrl); }, 350);
     }
 
     function formatAuthError(err) {
@@ -432,7 +432,7 @@
     window.authEmail = async function authEmail(e) {
       e.preventDefault();
       if (!fbReady || !fbAuth) {
-        return setStatus('Firebase not ready. See diagnostics above.', 'err', true);
+        return setStatus('Firebase not ready. See diagnostics above.', 'err');
       }
 
       const email = emailInput.value.trim().toLowerCase();
@@ -456,9 +456,9 @@
           : await signInWithEmailAndPassword(fbAuth, email, password);
         await completeAuth(cred.user, mode === 'up' ? 'email_signup' : 'email_signin');
       } catch (err) {
-        setStatus(formatAuthError(err), 'err', true);
+        setStatus(formatAuthError(err), 'err');
       } finally {
-        setBusy(false);
+        if (!authTransitionLock) setBusy(false);
       }
     };
 
@@ -467,7 +467,7 @@
         return setStatus('Use Email & Password to create a new account.', 'warn');
       }
       if (!fbReady || !fbAuth) {
-        return setStatus('Firebase not ready. See diagnostics above.', 'err', true);
+        return setStatus('Firebase not ready. See diagnostics above.', 'err');
       }
 
       setBusy(true);
@@ -488,15 +488,15 @@
           await signInWithRedirect(fbAuth, provider);
           return;
         }
-        setStatus(formatAuthError(err), 'err', true);
+        setStatus(formatAuthError(err), 'err');
       } finally {
-        setBusy(false);
+        if (!authTransitionLock) setBusy(false);
       }
     };
 
     window.sendPasswordReset = async function sendPasswordReset() {
       if (!fbReady || !fbAuth) {
-        return setStatus('Firebase not ready. See diagnostics above.', 'err', true);
+        return setStatus('Firebase not ready. See diagnostics above.', 'err');
       }
       const email = emailInput.value.trim().toLowerCase();
       if (!email) {
@@ -507,9 +507,9 @@
         await sendPasswordResetEmail(fbAuth, email);
         setStatus('Password reset email sent. Check your inbox.', 'ok');
       } catch (err) {
-        setStatus(formatAuthError(err), 'err', true);
+        setStatus(formatAuthError(err), 'err');
       } finally {
-        setBusy(false);
+        if (!authTransitionLock) setBusy(false);
       }
     };
 
@@ -524,6 +524,7 @@
     });
 
     async function bootAuth() {
+      fbReady = false;
       setBusy(true);
       try {
         const config = await fetchServerConfig();
@@ -533,25 +534,31 @@
         await setPersistence(fbAuth, browserLocalPersistence);
         fbDb = config.databaseURL ? getDatabase(fbApp, config.databaseURL) : getDatabase(fbApp);
         fbReady = true;
+        syncButtonState();
 
         await flushProfileQueue();
 
-        const redirectCred = await getRedirectResult(fbAuth);
-        if (redirectCred && redirectCred.user) {
-          await completeAuth(redirectCred.user, 'google_redirect');
-          return;
+        try {
+          const redirectCred = await getRedirectResult(fbAuth);
+          if (redirectCred && redirectCred.user) {
+            await completeAuth(redirectCred.user, 'google_redirect');
+            return;
+          }
+        } catch (redirectErr) {
+          setStatus(formatAuthError(redirectErr), 'warn');
         }
 
-        onAuthStateChanged(fbAuth, (user) => {
-          if (user && !redirectingToLab) {
+        if (typeof authUnsubscribe === 'function') authUnsubscribe();
+        authUnsubscribe = onAuthStateChanged(fbAuth, (user) => {
+          if (user && !authTransitionLock) {
             completeAuth(user, 'session_restore').catch(() => {});
           }
         });
       } catch (err) {
         fbReady = false;
-        setStatus(`INIT ERROR: ${err?.stack || err?.message || String(err)}`, 'err', false);
+        setStatus(`INIT ERROR: ${err?.stack || err?.message || String(err)}`, 'err');
       } finally {
-        setBusy(false);
+        if (!authTransitionLock) setBusy(false);
       }
     }
 
