@@ -1,1 +1,88 @@
-if of
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>File Database · AnthoCode Studio Lab</title>
+  <link rel="icon" href="../../assets/AnthoCodeSL-brand-logo.jpg">
+  <style>
+    :root { --bg:#050814; --panel:#0D152B; --text:#EDF2FF; --muted:#9DB0D6; --gold:#FFE699; --cyan:#38BDF8; --purple:#7C4DFF; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); padding:24px; }
+    .wrap { max-width:860px; margin:0 auto; }
+    h1 { background:linear-gradient(90deg,var(--gold),var(--cyan),var(--purple)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .bar { display:flex; flex-wrap:wrap; gap:10px; margin:18px 0 24px; }
+    button, .file-label { background:var(--panel); color:var(--text); border:1px solid rgba(56,189,248,.4); padding:10px 16px; border-radius:8px; cursor:pointer; font-size:.92rem; }
+    .primary { background:linear-gradient(120deg,#D99B26,#7C4DFF,#1D4ED8); border:none; font-weight:700; }
+    .row { display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid rgba(157,176,214,.16); gap:12px; }
+    .meta { color:var(--muted); font-size:.86rem; }
+    a { color:var(--cyan); text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>VFS File Database</h1>
+    <div class="bar">
+      <button class="primary" id="exportBtn">Export JSON Snapshot</button>
+      <label class="file-label">Import JSON Snapshot <input type="file" id="importInput" accept=".json" hidden></label>
+      <button id="clearBtn">Clear All</button>
+      <a href="anthocode_studio_lab.html" style="align-self:center;margin-left:auto;">← Back to Studio</a>
+    </div>
+    <div id="fileList"></div>
+  </div>
+  <script>
+    const KEY = 'anthocode_v7_files';
+    const list = document.getElementById('fileList');
+
+    function getVFS() {
+      try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; }
+    }
+    function setVFS(vfs) {
+      localStorage.setItem(KEY, JSON.stringify(vfs));
+      render();
+    }
+    function render() {
+      const vfs = getVFS();
+      const names = Object.keys(vfs);
+      if (!names.length) {
+        list.innerHTML = '<p class="meta">No files saved in local workspace storage yet.</p>';
+        return;
+      }
+      list.innerHTML = '';
+      names.forEach(name => {
+        const size = new Blob([vfs[name] || '']).size;
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.innerHTML = `<div><strong>${name}</strong><div class="meta">${size} bytes</div></div>`;
+        const del = document.createElement('button');
+        del.textContent = 'Delete';
+        del.onclick = () => { const next = getVFS(); delete next[name]; setVFS(next); };
+        row.appendChild(del);
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById('exportBtn').onclick = () => {
+      const blob = new Blob([JSON.stringify(getVFS(), null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'anthocode-vfs-snapshot.json';
+      a.click();
+    };
+    document.getElementById('importInput').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try { setVFS({ ...getVFS(), ...JSON.parse(reader.result) }); }
+        catch { alert('Invalid JSON snapshot file.'); }
+      };
+      reader.readAsText(file);
+    };
+    document.getElementById('clearBtn').onclick = () => {
+      if (confirm('Delete all local VFS files?')) setVFS({});
+    };
+    render();
+  </script>
+</body>
+</html>
