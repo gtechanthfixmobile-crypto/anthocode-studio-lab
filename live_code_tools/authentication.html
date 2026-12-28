@@ -177,6 +177,8 @@
     const SYNC_QUEUE_KEY = 'anthocode_v7_sync_queue';
     const LAB_TARGET = 'anthocode_studio_lab_preview/anthocode_studio_lab.html';
     const CONFIG_ENDPOINT = '/api/FIREBASE_CONFIG';
+    // Must match FIREBASE_CONFIG_TOKEN on Vercel if the endpoint requires Bearer auth
+    const CONFIG_BEARER_TOKEN = '';
 
     let mode = 'in';
     let fbApp = null;
@@ -282,25 +284,28 @@
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 8000);
       try {
+        const headers = { 'Accept': 'application/json' };
+        if (CONFIG_BEARER_TOKEN) {
+          headers['Authorization'] = `Bearer ${CONFIG_BEARER_TOKEN}`;
+        }
+
         const res = await fetch(CONFIG_ENDPOINT, {
-          method: 'GET',
+          method: 'POST',
           credentials: 'same-origin',
           cache: 'no-store',
-          headers: {
-            'Accept': 'application/json',
-            'X-Requested-With': 'anthocode-app'
-          },
+          headers,
           signal: controller.signal
         });
         clearTimeout(timer);
+
         if (!res.ok) {
           const text = await res.text().catch(() => '');
           throw new Error(`HTTP ${res.status} from ${CONFIG_ENDPOINT}${text ? ': ' + text.slice(0, 120) : ''}`);
         }
         const data = await res.json();
-        const cfg = data?.firebaseConfig || data?.config || (data?.apiKey ? data : null);
+        const cfg = data?.config || data?.firebaseConfig || (data?.apiKey ? data : null);
         if (!cfg || !cfg.apiKey || !cfg.authDomain || !cfg.projectId) {
-          throw new Error('Incomplete Firebase config returned by /api/FIREBASE_CONFIG (missing apiKey, authDomain, or projectId).');
+          throw new Error('Incomplete Firebase config returned by /api/FIREBASE_CONFIG.');
         }
         return cfg;
       } catch (err) {
