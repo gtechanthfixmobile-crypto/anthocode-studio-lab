@@ -1,1 +1,5 @@
-did
+{
+  "language": "javascript",
+  "keywords": ["const", "let", "var", "function", "return", "import", "export", "from", "async", "await", "if", "else", "for", "while", "try", "catch", "class", "new", "this"],
+  "symbols": ["{", "}", "(", ")", "[", "]", ";", ":", ",", ".", "=>", "===", "!==", "&&", "||"]
+}
