@@ -1,1 +1,227 @@
-hdh
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Authentication · AnthoCode Studio Lab XL</title>
+  <link rel="icon" type="image/jpeg" href="../../assets/AnthoCodeSL-brand-logo.jpg">
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --bg:#070A14; --panel:#0F1526; --surface:#172038; --border:#273454;
+      --text:#EEF3FF; --muted:#8FA4CA; --accent:#7C4DFF; --gold:#FFE699;
+      --cyan:#38BDF8; --danger:#FF5370; --success:#34D399;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;}
+    body{min-height:100vh;background:var(--bg);color:var(--text);display:flex;align-items:center;justify-content:center;padding:20px;}
+    .card{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,0.65);}
+    .brand-row{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+    .brand-row img{width:42px;height:42px;border-radius:10px;object-fit:cover;border:1px solid var(--border);}
+    h2{font-size:1.35rem;background:linear-gradient(90deg,var(--gold),var(--cyan),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .sub{font-size:0.84rem;color:var(--muted);margin-bottom:20px;line-height:1.45;}
+    .toggle-group{display:flex;background:var(--bg);border-radius:9px;padding:4px;margin-bottom:20px;border:1px solid var(--border);}
+    .toggle-btn{flex:1;padding:9px;background:transparent;border:none;color:var(--muted);font-weight:700;font-size:0.85rem;cursor:pointer;border-radius:6px;transition:.2s;}
+    .toggle-btn.active{background:var(--surface);color:var(--gold);}
+    .field{margin-bottom:14px;}
+    label{display:block;font-size:0.78rem;font-weight:700;margin-bottom:6px;color:var(--text);}
+    input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:12px;color:var(--text);font-size:0.92rem;outline:none;}
+    input:focus{border-color:var(--cyan);}
+    button{width:100%;padding:12px;border:none;border-radius:9px;font-weight:700;font-size:0.92rem;cursor:pointer;transition:opacity .2s;}
+    button:disabled{opacity:.6;cursor:not-allowed;}
+    button.submit{background:linear-gradient(120deg,#D99B26,#7C4DFF,#1D4ED8);color:#fff;margin-top:6px;}
+    button.google{background:var(--surface);border:1px solid var(--border);color:var(--text);display:flex;align-items:center;justify-content:center;gap:10px;}
+    .divider{text-align:center;margin:18px 0;font-size:0.75rem;color:var(--muted);letter-spacing:1px;}
+    .status-box{margin-top:14px;padding:10px 12px;border-radius:8px;font-size:0.8rem;display:none;border:1px solid var(--border);background:var(--bg);}
+    .status-box.show{display:block;}
+    .status-box.err{border-color:rgba(255,83,112,.55);color:var(--danger);}
+    .status-box.ok{border-color:rgba(52,211,153,.55);color:var(--success);}
+    .footer-links{display:flex;justify-content:space-between;margin-top:18px;font-size:0.78rem;}
+    .footer-links a{color:var(--cyan);text-decoration:none;}
+    .footer-links a:hover{text-decoration:underline;}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand-row">
+      <img src="../../assets/AnthoCodeSL-brand-logo.jpg" alt="AnthoCode Studio Lab">
+      <div>
+        <h2 id="auth-title">Sign In</h2>
+        <div style="font-size:0.72rem;color:var(--muted);">G-Tech AnthoFlock XL</div>
+      </div>
+    </div>
+    <p class="sub" id="auth-sub">Sign in with email and password or Google to sync your workspace profile.</p>
+
+    <div class="toggle-group" role="tablist">
+      <button type="button" class="toggle-btn active" id="tab-in" onclick="setMode('in')">Sign In</button>
+      <button type="button" class="toggle-btn" id="tab-up" onclick="setMode('up')">Sign Up</button>
+    </div>
+
+    <button type="button" class="google" id="google-btn" onclick="authGoogle()">
+      <span>Continue with Google</span>
+    </button>
+
+    <div class="divider">OR EMAIL &amp; PASSWORD</div>
+
+    <form id="auth-form" onsubmit="authEmail(event)">
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" required autocomplete="email" placeholder="developer@anthocode.io">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters">
+      </div>
+      <button type="submit" class="submit" id="submit-btn">Sign In to Studio Lab</button>
+    </form>
+
+    <div class="status-box" id="status-box" role="status"></div>
+
+    <div class="footer-links">
+      <a href="anthocode_studio_lab_preview/anthocode_studio_lab.html">Open Studio Lab</a>
+      <a href="terms%20&amp;%20conditions.html">Terms &amp; Conditions</a>
+    </div>
+  </div>
+
+  <script type="module">
+    let cfg = window.FIREBASE_CONFIG || null;
+    try {
+      const mod = await import('../../functions/FIREBASE_CONFIG.js');
+      cfg = mod.FIREBASE_CONFIG || mod.default || cfg;
+    } catch (_) {}
+
+    if (cfg && cfg.apiKey && cfg.projectId) {
+      if (!firebase.apps.length) firebase.initializeApp(cfg);
+      window.__AUTH_READY__ = true;
+      window.dispatchEvent(new Event('anthocode-firebase-ready'));
+    } else {
+      window.__AUTH_READY__ = false;
+      window.dispatchEvent(new Event('anthocode-firebase-ready'));
+    }
+  </script>
+
+  <script>
+    const AUTH_SESSION_KEY = 'anthocode_v7_auth';
+    const LAB_TARGET = 'anthocode_studio_lab_preview/anthocode_studio_lab.html';
+    let mode = 'in';
+    let fbReady = false;
+
+    function setStatus(msg, kind = 'ok') {
+      const box = document.getElementById('status-box');
+      box.textContent = msg;
+      box.className = `status-box show ${kind}`;
+    }
+
+    function setBusy(busy) {
+      document.getElementById('submit-btn').disabled = busy;
+      document.getElementById('google-btn').disabled = busy;
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      document.getElementById('tab-in').classList.toggle('active', mode === 'in');
+      document.getElementById('tab-up').classList.toggle('active', mode === 'up');
+      document.getElementById('auth-title').textContent = mode === 'in' ? 'Sign In' : 'Create Account';
+      document.getElementById('auth-sub').textContent = mode === 'in'
+        ? 'Sign in with email and password or Google to sync your workspace profile.'
+        : 'Create your account with email and password (or Google) to link cloud sync.';
+      document.getElementById('submit-btn').textContent = mode === 'in' ? 'Sign In to Studio Lab' : 'Create Account';
+      document.getElementById('password').setAttribute('autocomplete', mode === 'in' ? 'current-password' : 'new-password');
+    }
+
+    function saveLocalSession(user) {
+      localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({
+        authenticated: true,
+        uid: user.uid || null,
+        email: user.email || '',
+        displayName: user.displayName || 'Developer',
+        authAt: Date.now()
+      }));
+    }
+
+    async function completeAuth(user) {
+      saveLocalSession(user);
+      if (fbReady && firebase.apps.length && user.uid) {
+        try {
+          await firebase.database().ref('users/' + user.uid).update({
+            email: user.email || '',
+            displayName: user.displayName || 'Developer',
+            lastLogin: Date.now()
+          });
+        } catch (err) {
+          setStatus('Signed in locally; cloud profile sync warning: ' + err.message, 'err');
+        }
+      }
+      setStatus('Authenticated! Redirecting to Studio Lab...', 'ok');
+      setTimeout(() => { window.location.href = LAB_TARGET; }, 350);
+    }
+
+    function ensureFirebase() {
+      if (!fbReady || !firebase.apps.length) {
+        setStatus('Firebase config not detected yet. Check functions/FIREBASE_CONFIG.js.', 'err');
+        return null;
+      }
+      return firebase.auth();
+    }
+
+    async function authEmail(e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      if (!email || password.length < 6) {
+        return setStatus('Enter a valid email and a password of at least 6 characters.', 'err');
+      }
+
+      const auth = ensureFirebase();
+      if (!auth) return;
+
+      setBusy(true);
+      try {
+        let cred;
+        if (mode === 'up') {
+          cred = await auth.createUserWithEmailAndPassword(email, password);
+        } else {
+          try {
+            cred = await auth.signInWithEmailAndPassword(email, password);
+          } catch (err) {
+            if (err.code === 'auth/user-not-found') {
+              cred = await auth.createUserWithEmailAndPassword(email, password);
+            } else {
+              throw err;
+            }
+          }
+        }
+        await completeAuth(cred.user);
+      } catch (err) {
+        setStatus(err.message || 'Authentication failed.', 'err');
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function authGoogle() {
+      const auth = ensureFirebase();
+      if (!auth) return;
+
+      setBusy(true);
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        const cred = await auth.signInWithPopup(provider);
+        await completeAuth(cred.user);
+      } catch (err) {
+        setStatus('Google sign-in failed: ' + (err.message || err.code), 'err');
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    window.addEventListener('anthocode-firebase-ready', () => {
+      fbReady = Boolean(window.__AUTH_READY__);
+      if (!fbReady) {
+        setStatus('Warning: functions/FIREBASE_CONFIG.js was not loaded.', 'err');
+      }
+    });
+  </script>
+</body>
+</html>
