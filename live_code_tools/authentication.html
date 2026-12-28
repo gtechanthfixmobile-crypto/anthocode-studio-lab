@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Authentication · AnthoCode Studio Lab XL</title>
   <meta name="theme-color" content="#070A14">
+  <meta name="turnstile-sitekey" content="">
   <link rel="icon" type="image/jpeg" href="../../assets/AnthoCodeSL-brand-logo.jpg">
   <style>
     :root {
       --bg:#070A14; --panel:#0F1526; --surface:#172038; --border:#273454;
       --text:#EEF3FF; --muted:#8FA4CA; --accent:#7C4DFF; --gold:#FFE699;
-      --cyan:#38BDF8; --danger:#FF5370; --success:#34D399;
+      --cyan:#38BDF8; --danger:#FF5370; --success:#34D399; --warn:#FBBF24;
     }
     *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;}
     body{min-height:100vh;background:var(--bg);color:var(--text);display:flex;align-items:center;justify-content:center;padding:20px;}
@@ -24,24 +25,34 @@
     .toggle-btn.active{background:var(--surface);color:var(--gold);}
     .field{margin-bottom:14px;}
     label{display:flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:700;margin-bottom:6px;color:var(--text);}
-    input,textarea{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:12px;color:var(--text);font-size:0.92rem;outline:none;}
-    textarea{min-height:110px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:0.8rem;resize:vertical;}
-    input:focus,textarea:focus{border-color:var(--cyan);}
-    button{width:100%;padding:12px;border:none;border-radius:9px;font-weight:700;font-size:0.92rem;cursor:pointer;transition:opacity .2s;}
-    button:disabled{opacity:.6;cursor:not-allowed;}
+    .input-wrap{position:relative;display:flex;align-items:center;}
+    input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:12px;color:var(--text);font-size:0.92rem;outline:none;transition:border-color .15s;}
+    .input-wrap input{padding-right:46px;}
+    input:focus{border-color:var(--cyan);}
+    .pw-toggle{position:absolute;right:8px;width:32px;height:32px;padding:0;border-radius:7px;background:transparent;border:1px solid transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+    .pw-toggle:hover{background:rgba(255,255,255,0.06);border-color:var(--border);}
+    .strength-bar{height:4px;width:100%;background:var(--bg);border-radius:999px;overflow:hidden;margin-top:8px;}
+    .strength-fill{height:100%;width:0%;transition:width .25s,background-color .25s;}
+    .strength-text{margin-top:5px;font-size:0.72rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;}
+    button.action{width:100%;padding:12px;border:none;border-radius:9px;font-weight:700;font-size:0.92rem;cursor:pointer;transition:opacity .2s,transform .1s;}
+    button.action:active:not(:disabled){transform:scale(0.99);}
+    button:disabled{opacity:.55;cursor:not-allowed;}
     button.submit{background:linear-gradient(120deg,#D99B26,#7C4DFF,#1D4ED8);color:#fff;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:8px;}
     button.google{background:var(--surface);border:1px solid var(--border);color:var(--text);display:flex;align-items:center;justify-content:center;gap:10px;}
-    button.secondary{background:var(--surface);border:1px solid var(--border);color:var(--gold);margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;}
     .ui-icon{width:18px;height:18px;object-fit:contain;flex-shrink:0;}
     .ui-icon-sm{width:14px;height:14px;object-fit:contain;flex-shrink:0;}
     .divider{text-align:center;margin:18px 0;font-size:0.75rem;color:var(--muted);letter-spacing:1px;}
-    .status-box{margin-top:14px;padding:11px 13px;border-radius:8px;font-size:0.8rem;display:none;border:1px solid var(--border);background:var(--bg);line-height:1.45;}
+    .turnstile-box{margin:14px 0;padding:10px;border-radius:10px;background:var(--bg);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:66px;gap:8px;}
+    .fallback-check{width:100%;display:flex;align-items:center;gap:10px;font-size:0.8rem;color:var(--text);cursor:pointer;user-select:none;}
+    .fallback-check input{width:18px;height:18px;accent-color:var(--cyan);cursor:pointer;}
+    .status-box{margin-top:14px;padding:11px 13px;border-radius:8px;font-size:0.8rem;display:none;border:1px solid var(--border);background:var(--bg);line-height:1.45;word-break:break-word;}
     .status-box.show{display:block;}
     .status-box.err{border-color:rgba(255,83,112,.55);color:var(--danger);}
     .status-box.ok{border-color:rgba(52,211,153,.55);color:var(--success);}
-    .setup-panel{margin-top:16px;padding:14px;border-radius:10px;background:var(--bg);border:1px dashed var(--border);display:none;}
-    .setup-panel.show{display:block;}
-    .setup-panel p{font-size:0.78rem;color:var(--muted);margin-bottom:10px;line-height:1.45;}
+    .status-box.warn{border-color:rgba(251,191,36,.55);color:var(--warn);}
+    .meta-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:0.76rem;}
+    .link-btn{background:none;border:none;color:var(--cyan);font-weight:600;cursor:pointer;padding:0;text-decoration:none;}
+    .link-btn:hover{text-decoration:underline;}
     .footer-links{display:flex;justify-content:space-between;margin-top:18px;font-size:0.78rem;}
     .footer-links a{color:var(--cyan);text-decoration:none;display:inline-flex;align-items:center;gap:5px;}
     .footer-links a:hover{text-decoration:underline;}
@@ -59,17 +70,17 @@
     <p class="sub" id="auth-sub">Sign in with email and password or Google to sync your workspace profile.</p>
 
     <div class="toggle-group" role="tablist">
-      <button type="button" class="toggle-btn active" id="tab-in" onclick="setMode('in')">
+      <button type="button" class="toggle-btn active" id="tab-in" role="tab" aria-selected="true" onclick="setMode('in')">
         <img class="ui-icon-sm" src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/log-in.svg" alt="" onerror="this.style.display='none'">
         <span>Sign In</span>
       </button>
-      <button type="button" class="toggle-btn" id="tab-up" onclick="setMode('up')">
+      <button type="button" class="toggle-btn" id="tab-up" role="tab" aria-selected="false" onclick="setMode('up')">
         <img class="ui-icon-sm" src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/user-plus.svg" alt="" onerror="this.style.display='none'">
         <span>Sign Up</span>
       </button>
     </div>
 
-    <button type="button" class="google" id="google-btn" onclick="authGoogle()">
+    <button type="button" class="action google" id="google-btn" onclick="authGoogle()">
       <img
         class="ui-icon"
         src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
@@ -81,7 +92,7 @@
 
     <div class="divider">OR EMAIL &amp; PASSWORD</div>
 
-    <form id="auth-form" onsubmit="authEmail(event)">
+    <form id="auth-form" onsubmit="authEmail(event)" novalidate>
       <div class="field">
         <label for="email">
           <img class="ui-icon-sm" src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/mail.svg" alt="" onerror="this.style.display='none'">
@@ -94,27 +105,32 @@
           <img class="ui-icon-sm" src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/lock.svg" alt="" onerror="this.style.display='none'">
           <span>Password</span>
         </label>
-        <input type="password" id="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters">
+        <div class="input-wrap">
+          <input type="password" id="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters">
+          <button type="button" class="pw-toggle" id="pw-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility()">
+            <img id="pw-icon" class="ui-icon" src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/eye.svg" alt="" onerror="this.style.display='none'">
+          </button>
+        </div>
+        <div class="strength-bar" aria-hidden="true">
+          <div class="strength-fill" id="strength-fill"></div>
+        </div>
+        <div class="strength-text">
+          <span id="strength-label">Password strength: —</span>
+          <button type="button" class="link-btn" id="reset-btn" onclick="sendPasswordReset()">Forgot password?</button>
+        </div>
       </div>
-      <button type="submit" class="submit" id="submit-btn">
+
+      <div class="turnstile-box" id="turnstile-container" aria-live="polite">
+        <div id="cf-turnstile-widget"></div>
+      </div>
+
+      <button type="submit" class="action submit" id="submit-btn">
         <img class="ui-icon-sm" src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/shield-check.svg" alt="" onerror="this.style.display='none'">
         <span>Sign In to Studio Lab</span>
       </button>
     </form>
 
     <div class="status-box" id="status-box" role="status"></div>
-
-    <div class="setup-panel" id="setup-panel">
-      <p>No cloud-injected <code>FIREBASE_CONFIG</code> was detected. Paste your Firebase JSON config once to initialize local + RTDB sync:</p>
-      <div class="field">
-        <label for="config-json">Firebase Config JSON</label>
-        <textarea id="config-json" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"...","projectId":"...","appId":"..."}'></textarea>
-      </div>
-      <button type="button" class="secondary" onclick="saveManualConfig()">
-        <img class="ui-icon-sm" src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/cloud-cog.svg" alt="" onerror="this.style.display='none'">
-        <span>Save &amp; Connect Firebase</span>
-      </button>
-    </div>
 
     <div class="footer-links">
       <a href="anthocode_studio_lab_preview/anthocode_studio_lab.html">
@@ -138,192 +154,335 @@
       getRedirectResult,
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
+      sendPasswordResetEmail,
+      onAuthStateChanged,
       setPersistence,
       browserLocalPersistence
     } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js';
     import { getDatabase, ref, update } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js';
 
     const AUTH_SESSION_KEY = 'anthocode_v7_auth';
-    const MANUAL_CONFIG_KEY = 'anthocode_v7_fb_config';
+    const SYNC_QUEUE_KEY = 'anthocode_v7_sync_queue';
     const LAB_TARGET = 'anthocode_studio_lab_preview/anthocode_studio_lab.html';
-    const CONFIG_ENDPOINTS = ['/api/FIREBASE_CONFIG', '../../functions/FIREBASE_CONFIG.js'];
+    const CONFIG_ENDPOINT = '/api/FIREBASE_CONFIG';
+    const TURNSTILE_SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
     let mode = 'in';
     let fbApp = null;
     let fbAuth = null;
     let fbDb = null;
     let fbReady = false;
+    let isBusy = false;
+    let turnstileToken = '';
+    let turnstileWidgetId = null;
+    let turnstileSiteKey = '';
+    let fallbackHumanVerified = false;
+    let redirectingToLab = false;
 
     const statusBox = document.getElementById('status-box');
-    const setupPanel = document.getElementById('setup-panel');
     const submitBtn = document.getElementById('submit-btn');
     const googleBtn = document.getElementById('google-btn');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const pwToggleBtn = document.getElementById('pw-toggle');
+    const pwIcon = document.getElementById('pw-icon');
+    const strengthFill = document.getElementById('strength-fill');
+    const strengthLabel = document.getElementById('strength-label');
 
     function setStatus(msg, kind = 'ok') {
       statusBox.textContent = msg;
       statusBox.className = `status-box show ${kind}`;
     }
 
-    function setBusy(busy) {
-      submitBtn.disabled = busy;
-      googleBtn.disabled = busy;
+    function syncButtonStates() {
+      const hasHumanCheck = Boolean(turnstileToken || fallbackHumanVerified);
+      submitBtn.disabled = isBusy || !fbReady || !hasHumanCheck;
+      googleBtn.disabled = isBusy || !fbReady;
     }
 
-    function toggleSetupPanel(show) {
-      setupPanel.classList.toggle('show', Boolean(show));
+    function setBusy(busy) {
+      isBusy = Boolean(busy);
+      syncButtonStates();
     }
+
+    window.togglePasswordVisibility = function togglePasswordVisibility() {
+      const nextVisible = passwordInput.type === 'password';
+      passwordInput.type = nextVisible ? 'text' : 'password';
+      pwToggleBtn.setAttribute('aria-pressed', String(nextVisible));
+      pwToggleBtn.setAttribute('aria-label', nextVisible ? 'Hide password' : 'Show password');
+      pwIcon.src = nextVisible
+        ? 'https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/eye-off.svg'
+        : 'https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/eye.svg';
+    };
+
+    function evaluatePasswordStrength(pw) {
+      if (!pw) return { score: 0, label: '—', color: 'transparent' };
+      let score = 0;
+      if (pw.length >= 6) score += 25;
+      if (pw.length >= 10) score += 25;
+      if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score += 20;
+      if (/\d/.test(pw)) score += 15;
+      if (/[^A-Za-z0-9]/.test(pw)) score += 15;
+
+      if (score < 40) return { score, label: 'Weak', color: 'var(--danger)' };
+      if (score < 70) return { score, label: 'Fair', color: 'var(--warn)' };
+      return { score: Math.min(score, 100), label: 'Strong', color: 'var(--success)' };
+    }
+
+    passwordInput.addEventListener('input', () => {
+      const { score, label, color } = evaluatePasswordStrength(passwordInput.value);
+      strengthFill.style.width = `${score}%`;
+      strengthFill.style.backgroundColor = color;
+      strengthLabel.textContent = `Password strength: ${label}`;
+    });
 
     window.setMode = function setMode(nextMode) {
-      mode = nextMode;
-      document.getElementById('tab-in').classList.toggle('active', mode === 'in');
-      document.getElementById('tab-up').classList.toggle('active', mode === 'up');
-      document.getElementById('auth-title').textContent = mode === 'in' ? 'Sign In' : 'Create Account';
-      document.getElementById('auth-sub').textContent = mode === 'in'
-        ? 'Sign in with email and password or Google to sync your workspace profile.'
-        : 'Create your account with email and password (or Google) to link cloud sync.';
-      submitBtn.querySelector('span').textContent = mode === 'in' ? 'Sign In to Studio Lab' : 'Create Account';
-      document.getElementById('password').setAttribute('autocomplete', mode === 'in' ? 'current-password' : 'new-password');
+      mode = nextMode === 'up' ? 'up' : 'in';
+      const isSignUp = mode === 'up';
+      document.getElementById('tab-in').classList.toggle('active', !isSignUp);
+      document.getElementById('tab-up').classList.toggle('active', isSignUp);
+      document.getElementById('tab-in').setAttribute('aria-selected', String(!isSignUp));
+      document.getElementById('tab-up').setAttribute('aria-selected', String(isSignUp));
+      document.getElementById('auth-title').textContent = isSignUp ? 'Create Account' : 'Sign In';
+      document.getElementById('auth-sub').textContent = isSignUp
+        ? 'Create your workspace account with email and password or Google.'
+        : 'Sign in with email and password or Google to sync your workspace profile.';
+      submitBtn.querySelector('span').textContent = isSignUp ? 'Create Account' : 'Sign In to Studio Lab';
+      passwordInput.setAttribute('autocomplete', isSignUp ? 'new-password' : 'current-password');
     };
+
+    function loadTurnstileScript() {
+      return new Promise((resolve) => {
+        if (window.turnstile) return resolve(true);
+        const existing = document.querySelector('script[data-cf-turnstile]');
+        if (existing) {
+          existing.addEventListener('load', () => resolve(true), { once: true });
+          existing.addEventListener('error', () => resolve(false), { once: true });
+          return;
+        }
+        const script = document.createElement('script');
+        script.src = TURNSTILE_SCRIPT_URL;
+        script.async = true;
+        script.defer = true;
+        script.dataset.cfTurnstile = '1';
+        script.onload = () => resolve(true);
+        script.onerror = () => resolve(false);
+        document.head.appendChild(script);
+      });
+    }
+
+    function renderFallbackVerification() {
+      const target = document.getElementById('cf-turnstile-widget');
+      target.innerHTML = '';
+      const label = document.createElement('label');
+      label.className = 'fallback-check';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.id = 'human-check';
+      cb.addEventListener('change', () => {
+        fallbackHumanVerified = cb.checked;
+        syncButtonStates();
+      });
+      const text = document.createElement('span');
+      text.textContent = 'Verify you are human (add Turnstile sitekey for managed widget)';
+      label.append(cb, text);
+      target.appendChild(label);
+      syncButtonStates();
+    }
+
+    async function initTurnstile(siteKey) {
+      turnstileSiteKey = (siteKey || '').trim();
+      if (!turnstileSiteKey) {
+        renderFallbackVerification();
+        return;
+      }
+      const loaded = await loadTurnstileScript();
+      if (!loaded || !window.turnstile) {
+        renderFallbackVerification();
+        return;
+      }
+      turnstileWidgetId = window.turnstile.render('#cf-turnstile-widget', {
+        sitekey: turnstileSiteKey,
+        theme: 'dark',
+        callback: (token) => {
+          turnstileToken = token || '';
+          syncButtonStates();
+        },
+        'expired-callback': () => {
+          turnstileToken = '';
+          syncButtonStates();
+        },
+        'error-callback': () => {
+          turnstileToken = '';
+          syncButtonStates();
+          setStatus('Cloudflare verification failed. Please retry.', 'warn');
+        }
+      });
+    }
+
+    function resetTurnstile() {
+      turnstileToken = '';
+      fallbackHumanVerified = false;
+      const cb = document.getElementById('human-check');
+      if (cb) cb.checked = false;
+      if (window.turnstile && turnstileWidgetId !== null) {
+        try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
+      }
+      syncButtonStates();
+    }
+
+    function enqueueProfileSync(uid, payload) {
+      try {
+        const queue = JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY) || '[]');
+        queue.push({ uid, payload, queuedAt: Date.now() });
+        localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(queue.slice(-20)));
+      } catch (_) {}
+    }
+
+    async function flushProfileQueue() {
+      if (!fbReady || !fbDb) return;
+      try {
+        const raw = localStorage.getItem(SYNC_QUEUE_KEY);
+        if (!raw) return;
+        const queue = JSON.parse(raw);
+        if (!Array.isArray(queue) || !queue.length) return;
+        const remaining = [];
+        for (const item of queue) {
+          try {
+            await update(ref(fbDb, `users/${item.uid}`), item.payload);
+          } catch (_) {
+            remaining.push(item);
+          }
+        }
+        if (remaining.length) {
+          localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(remaining));
+        } else {
+          localStorage.removeItem(SYNC_QUEUE_KEY);
+        }
+      } catch (_) {}
+    }
+
+    async function fetchServerConfig(retries = 2) {
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 8000);
+        try {
+          const res = await fetch(CONFIG_ENDPOINT, {
+            method: 'GET',
+            credentials: 'same-origin',
+            cache: 'no-store',
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const cfg = data && data.config ? data.config : null;
+          if (!cfg || !cfg.apiKey || !cfg.projectId) {
+            throw new Error('Incomplete Firebase config from server.');
+          }
+          return {
+            config: cfg,
+            turnstileSiteKey: data.turnstileSiteKey || document.querySelector('meta[name="turnstile-sitekey"]')?.content || ''
+          };
+        } catch (err) {
+          clearTimeout(timer);
+          if (attempt === retries) throw err;
+          await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+        }
+      }
+    }
 
     function saveLocalSession(user) {
       try {
         localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({
           authenticated: true,
-          uid: user.uid || null,
+          uid: user.uid,
           email: user.email || '',
-          displayName: user.displayName || 'Developer',
+          displayName: user.displayName || (user.email ? user.email.split('@')[0] : 'Developer'),
           authAt: Date.now()
         }));
       } catch (_) {}
     }
 
-    async function completeAuth(user) {
+    async function completeAuth(user, methodLabel) {
+      if (!user || redirectingToLab) return;
+      redirectingToLab = true;
       saveLocalSession(user);
-      if (fbReady && fbDb && user && user.uid) {
+
+      const profilePayload = {
+        uid: user.uid,
+        email: user.email || '',
+        displayName: user.displayName || (user.email ? user.email.split('@')[0] : 'Developer'),
+        provider: methodLabel,
+        lastLogin: Date.now()
+      };
+
+      if (fbReady && fbDb) {
         try {
-          await update(ref(fbDb, `users/${user.uid}`), {
-            uid: user.uid,
-            email: user.email || '',
-            displayName: user.displayName || (user.email ? user.email.split('@')[0] : 'Developer'),
-            lastLogin: Date.now()
-          });
-        } catch (err) {
-          setStatus('Signed in; profile sync will retry later: ' + (err.message || err), 'err');
+          await update(ref(fbDb, `users/${user.uid}`), profilePayload);
+          await flushProfileQueue();
+        } catch (_) {
+          enqueueProfileSync(user.uid, profilePayload);
         }
-      }
-      setStatus('Authenticated! Redirecting to Studio Lab...', 'ok');
-      setTimeout(() => { window.location.href = LAB_TARGET; }, 350);
-    }
-
-    async function fetchRemoteFirebaseConfig() {
-      for (const endpoint of CONFIG_ENDPOINTS) {
-        try {
-          const res = await fetch(endpoint, {
-            method: 'GET',
-            credentials: 'same-origin',
-            cache: 'no-store'
-          });
-          if (!res.ok) continue;
-          const payload = await res.json();
-          const cfg = payload && payload.config ? payload.config : payload;
-          if (cfg && cfg.apiKey && cfg.projectId) {
-            return cfg;
-          }
-        } catch (_) {}
-      }
-      return null;
-    }
-
-    async function initFirebaseRuntime(explicitConfig = null) {
-      let config = explicitConfig;
-      if (!config) {
-        config = await fetchRemoteFirebaseConfig();
-      }
-      if (!config) {
-        try {
-          const cached = localStorage.getItem(MANUAL_CONFIG_KEY);
-          if (cached) config = JSON.parse(cached);
-        } catch (_) {}
-      }
-      if (!config || !config.apiKey || !config.projectId) {
-        throw new Error('Firebase config unavailable from server function or local storage.');
-      }
-
-      fbApp = getApps().length ? getApp() : initializeApp(config);
-      fbAuth = getAuth(fbApp);
-      await setPersistence(fbAuth, browserLocalPersistence);
-      if (config.databaseURL) {
-        fbDb = getDatabase(fbApp, config.databaseURL);
       } else {
-        fbDb = getDatabase(fbApp);
+        enqueueProfileSync(user.uid, profilePayload);
       }
-      fbReady = true;
-      toggleSetupPanel(false);
+
+      setStatus('Authenticated. Redirecting to Studio Lab...', 'ok');
+      setTimeout(() => { window.location.replace(LAB_TARGET); }, 300);
     }
 
-    function ensureAuthReady() {
-      if (!fbReady || !fbAuth) {
-        toggleSetupPanel(true);
-        setStatus('Firebase is not initialized yet. Check /api/FIREBASE_CONFIG or paste JSON below.', 'err');
-        return false;
-      }
-      return true;
+    function formatAuthError(err) {
+      const code = err && err.code ? err.code : '';
+      const map = {
+        'auth/invalid-email': 'Enter a valid email address.',
+        'auth/invalid-credential': 'Incorrect email or password.',
+        'auth/user-not-found': 'No account found for this email. Switch to Sign Up.',
+        'auth/email-already-in-use': 'An account with this email already exists. Switch to Sign In.',
+        'auth/weak-password': 'Choose a stronger password (at least 6 characters).',
+        'auth/too-many-requests': 'Too many attempts. Wait a moment and try again.',
+        'auth/unauthorized-domain': 'This domain is not authorized in Firebase Auth settings.',
+        'auth/operation-not-allowed': 'This sign-in provider is disabled in Firebase Console.'
+      };
+      return map[code] || (err && err.message) || 'Authentication failed.';
     }
-
-    window.saveManualConfig = async function saveManualConfig() {
-      const raw = document.getElementById('config-json').value.trim();
-      if (!raw) {
-        return setStatus('Paste a valid Firebase JSON object first.', 'err');
-      }
-      try {
-        const parsed = JSON.parse(raw);
-        localStorage.setItem(MANUAL_CONFIG_KEY, JSON.stringify(parsed));
-        setBusy(true);
-        await initFirebaseRuntime(parsed);
-        setStatus('Firebase connected. You can sign in now.', 'ok');
-      } catch (err) {
-        setStatus('Invalid config JSON: ' + (err.message || err), 'err');
-      } finally {
-        setBusy(false);
-      }
-    };
 
     window.authEmail = async function authEmail(e) {
       e.preventDefault();
-      if (!ensureAuthReady()) return;
+      if (!fbReady || !fbAuth) {
+        return setStatus('Authentication service is still initializing.', 'err');
+      }
+      if (!turnstileToken && !fallbackHumanVerified) {
+        return setStatus('Please complete the human verification check first.', 'warn');
+      }
 
-      const email = document.getElementById('email').value.trim();
-      const password = document.getElementById('password').value;
-      if (!email || password.length < 6) {
-        return setStatus('Enter a valid email and a password of at least 6 characters.', 'err');
+      const email = emailInput.value.trim().toLowerCase();
+      const password = passwordInput.value;
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return setStatus('Enter a valid email address.', 'err');
+      }
+      if (password.length < 6) {
+        return setStatus('Password must be at least 6 characters.', 'err');
       }
 
       setBusy(true);
       try {
-        let cred;
-        if (mode === 'up') {
-          cred = await createUserWithEmailAndPassword(fbAuth, email, password);
-        } else {
-          try {
-            cred = await signInWithEmailAndPassword(fbAuth, email, password);
-          } catch (err) {
-            if (err && err.code === 'auth/user-not-found') {
-              cred = await createUserWithEmailAndPassword(fbAuth, email, password);
-            } else {
-              throw err;
-            }
-          }
-        }
-        await completeAuth(cred.user);
+        const cred = mode === 'up'
+          ? await createUserWithEmailAndPassword(fbAuth, email, password)
+          : await signInWithEmailAndPassword(fbAuth, email, password);
+        await completeAuth(cred.user, mode === 'up' ? 'email_signup' : 'email_signin');
       } catch (err) {
-        setStatus(err.message || 'Authentication failed.', 'err');
+        resetTurnstile();
+        setStatus(formatAuthError(err), 'err');
       } finally {
         setBusy(false);
       }
     };
 
     window.authGoogle = async function authGoogle() {
-      if (!ensureAuthReady()) return;
+      if (!fbReady || !fbAuth) {
+        return setStatus('Authentication service is still initializing.', 'err');
+      }
 
       setBusy(true);
       const provider = new GoogleAuthProvider();
@@ -331,7 +490,7 @@
 
       try {
         const cred = await signInWithPopup(fbAuth, provider);
-        await completeAuth(cred.user);
+        await completeAuth(cred.user, 'google_popup');
       } catch (err) {
         const code = err && err.code ? err.code : '';
         if (
@@ -339,36 +498,77 @@
           code === 'auth/operation-not-supported-in-this-environment' ||
           code === 'auth/cancelled-popup-request'
         ) {
-          setStatus('Popup blocked on this device; redirecting to Google...', 'ok');
+          setStatus('Popup blocked on this device; redirecting to Google...', 'warn');
           await signInWithRedirect(fbAuth, provider);
           return;
         }
-        setStatus(`Google sign-in failed (${code || 'error'}): ${err.message || err}`, 'err');
+        setStatus(formatAuthError(err), 'err');
       } finally {
         setBusy(false);
       }
     };
 
-    setBusy(true);
-    try {
-      await initFirebaseRuntime();
-      const redirectCred = await getRedirectResult(fbAuth);
-      if (redirectCred && redirectCred.user) {
-        await completeAuth(redirectCred.user);
+    window.sendPasswordReset = async function sendPasswordReset() {
+      if (!fbReady || !fbAuth) {
+        return setStatus('Authentication service is still initializing.', 'err');
       }
-    } catch (err) {
-      fbReady = false;
-      toggleSetupPanel(true);
-      setStatus('Firebase config not detected yet: ' + (err.message || err), 'err');
-    } finally {
-      setBusy(false);
-    }
+      const email = emailInput.value.trim().toLowerCase();
+      if (!email) {
+        return setStatus('Enter your email address above first.', 'warn');
+      }
+      setBusy(true);
+      try {
+        await sendPasswordResetEmail(fbAuth, email);
+        setStatus('Password reset email sent. Check your inbox.', 'ok');
+      } catch (err) {
+        setStatus(formatAuthError(err), 'err');
+      } finally {
+        setBusy(false);
+      }
+    };
+
+    window.addEventListener('online', () => {
+      flushProfileQueue().catch(() => {});
+    });
 
     document.getElementById('auth-logo').addEventListener('error', function () {
       if (this.dataset.fb) return;
       this.dataset.fb = '1';
       this.src = '../../assets/image_40738317%20(1).jpg';
     });
+
+    // Boot sequence
+    setBusy(true);
+    try {
+      const { config, turnstileSiteKey: keyFromServer } = await fetchServerConfig();
+      await initTurnstile(keyFromServer);
+
+      fbApp = getApps().length ? getApp() : initializeApp(config);
+      fbAuth = getAuth(fbApp);
+      await setPersistence(fbAuth, browserLocalPersistence);
+      fbDb = config.databaseURL ? getDatabase(fbApp, config.databaseURL) : getDatabase(fbApp);
+      fbReady = true;
+
+      await flushProfileQueue();
+
+      const redirectCred = await getRedirectResult(fbAuth);
+      if (redirectCred && redirectCred.user) {
+        await completeAuth(redirectCred.user, 'google_redirect');
+        return;
+      }
+
+      onAuthStateChanged(fbAuth, (user) => {
+        if (user && !redirectingToLab) {
+          completeAuth(user, 'session_restore').catch(() => {});
+        }
+      });
+    } catch (err) {
+      fbReady = false;
+      await initTurnstile(document.querySelector('meta[name="turnstile-sitekey"]')?.content || '');
+      setStatus('Unable to load server Firebase configuration. Verify /api/FIREBASE_CONFIG and redeploy.', 'err');
+    } finally {
+      setBusy(false);
+    }
   </script>
 </body>
 </html>
