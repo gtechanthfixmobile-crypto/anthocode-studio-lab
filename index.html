@@ -9,14 +9,16 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="AnthoCode Studio Lab V7">
 <meta property="og:description" content="Developer-focused local-first workspace for multi-file web projects, live preview diagnostics, and portable VFS snapshots.">
-<meta property="og:image" content="assets/image_40738317%20(1).jpg">
-<link rel="icon" type="image/jpeg" href="assets/image_40738317%20(1).jpg">
-<link rel="apple-touch-icon" href="assets/image_40738317%20(1).jpg">
+<meta property="og:image" content="assets/AnthoCodeSL-brand-logo.jpg">
+<link rel="icon" type="image/jpeg" href="assets/AnthoCodeSL-brand-logo.jpg">
+<link rel="apple-touch-icon" href="assets/AnthoCodeSL-brand-logo.jpg">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
   :root {
     --bg-dark: #050814;
     --bg-panel: #0B1124;
+    --surface: rgba(15, 23, 42, 0.72);
+    --border: rgba(148, 163, 184, 0.18);
     --text-main: #EDF2FF;
     --text-muted: #9DB0D6;
     --gold: #FFE699;
@@ -41,15 +43,33 @@
     background: var(--bg-dark);
     color: var(--text-main);
     overflow-x: hidden;
-    line-height: 1.85;
+    line-height: 1.75;
     scroll-behavior: smooth;
   }
 
   body.high-contrast {
     --bg-dark: #000000;
     --bg-panel: #070A14;
+    --surface: #0D1224;
+    --border: rgba(255, 255, 255, 0.32);
     --text-main: #FFFFFF;
     --text-muted: #D6E0F5;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 3px;
+  }
+
+  #scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    z-index: 60;
+    background: linear-gradient(90deg, var(--gold), var(--cyan), var(--purple));
+    pointer-events: none;
   }
 
   #bg-canvas {
@@ -81,43 +101,89 @@
   .page-wrap {
     position: relative;
     z-index: 2;
-    max-width: 880px;
+    max-width: 920px;
     margin: 0 auto;
-    padding: 40px 24px 96px;
+    padding: 0 24px 96px;
   }
 
   header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
     display: flex;
     align-items: center;
-    padding-bottom: 24px;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-    margin-bottom: 64px;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 0;
+    margin-bottom: 52px;
+    background: rgba(5, 8, 20, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
   }
 
   .brand {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
+    min-width: 0;
   }
 
   .brand img {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
     object-fit: cover;
+    flex-shrink: 0;
     border: 1px solid rgba(255, 230, 153, 0.45);
-    box-shadow: 0 6px 24px rgba(124, 77, 255, 0.38);
+    box-shadow: 0 6px 24px rgba(124, 77, 255, 0.35);
   }
 
   .brand-name {
-    font-size: 1.35rem;
+    font-size: 1.2rem;
     font-weight: 800;
     letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     background: linear-gradient(90deg, var(--gold) 0%, #FFFFFF 42%, var(--cyan) 78%, var(--purple) 100%);
     background-size: 200% auto;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     animation: gradientGlide 8s linear infinite;
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .nav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--text-main);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .nav-pill:hover {
+    border-color: var(--cyan);
+    transform: translateY(-1px);
+  }
+
+  .nav-pill.signed-in {
+    border-color: rgba(52, 211, 153, 0.45);
+    color: var(--emerald);
   }
 
   @keyframes gradientGlide {
@@ -127,59 +193,112 @@
 
   .eyebrow {
     display: inline-block;
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--cyan);
-    padding-bottom: 8px;
+    padding-bottom: 6px;
     border-bottom: 2px solid rgba(56, 189, 248, 0.45);
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
 
   h1 {
-    font-size: clamp(2.25rem, 5.2vw, 3.6rem);
+    font-size: clamp(2.1rem, 5vw, 3.4rem);
     line-height: 1.12;
-    margin-bottom: 26px;
+    letter-spacing: -0.025em;
+    margin-bottom: 20px;
     background: linear-gradient(125deg, #FFFFFF 0%, var(--gold) 36%, var(--blue) 74%, var(--purple) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
+  .status-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .status-pill {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-main);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+
+  .status-pill.live {
+    border-color: rgba(52, 211, 153, 0.4);
+    color: var(--emerald);
+  }
+
   .hero-lead {
     color: var(--text-muted);
-    font-size: 1.14rem;
+    font-size: 1.08rem;
     max-width: 820px;
-    margin-bottom: 28px;
-    line-height: 1.88;
+    margin-bottom: 22px;
+    line-height: 1.82;
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-top: 28px;
   }
 
   .cta-link {
     display: inline-flex;
     align-items: center;
-    gap: 12px;
-    padding: 14px 28px;
+    justify-content: center;
+    gap: 10px;
+    padding: 13px 26px;
     border-radius: 10px;
     text-decoration: none;
     color: #FFFFFF;
     font-weight: 700;
-    font-size: 0.98rem;
+    font-size: 0.95rem;
     background: linear-gradient(130deg, var(--gold-deep), var(--purple), var(--blue-deep));
-    box-shadow: 0 14px 34px rgba(124, 77, 255, 0.38);
+    box-shadow: 0 12px 30px rgba(124, 77, 255, 0.36);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
 
   .cta-link:hover {
     transform: translateY(-2px);
-    box-shadow: 0 18px 42px rgba(56, 189, 248, 0.4);
+    box-shadow: 0 16px 38px rgba(56, 189, 248, 0.38);
+  }
+
+  .cta-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 22px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text-main);
+    font-weight: 700;
+    font-size: 0.95rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .cta-secondary:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
   }
 
   .marquee-shell {
     overflow: hidden;
-    padding: 24px 0;
-    margin: 64px 0 72px;
-    border-top: 1px solid rgba(148, 163, 184, 0.14);
-    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    padding: 22px 0;
+    margin: 56px 0 64px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
     -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
     mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
   }
@@ -229,8 +348,8 @@
 
   .reveal {
     opacity: 0;
-    transform: translateY(24px);
-    transition: opacity 0.7s ease, transform 0.7s ease;
+    transform: translateY(22px);
+    transition: opacity 0.65s ease, transform 0.65s ease;
   }
 
   .reveal.visible {
@@ -239,12 +358,13 @@
   }
 
   .editorial {
-    margin-bottom: 72px;
+    margin-bottom: 60px;
   }
 
   .editorial h2 {
-    font-size: 1.9rem;
-    margin-bottom: 20px;
+    font-size: 1.75rem;
+    line-height: 1.25;
+    margin-bottom: 16px;
     background: linear-gradient(90deg, var(--gold), var(--cyan), var(--purple));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -252,9 +372,9 @@
 
   .editorial p {
     color: var(--text-muted);
-    font-size: 1.07rem;
-    margin-bottom: 24px;
-    line-height: 1.88;
+    font-size: 1.03rem;
+    margin-bottom: 18px;
+    line-height: 1.82;
   }
 
   .editorial strong {
@@ -264,15 +384,18 @@
 
   .flow-list {
     list-style: none;
-    margin: 24px 0;
+    margin: 22px 0;
     padding-left: 20px;
     border-left: 2px solid rgba(56, 189, 248, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
   }
 
   .flow-list li {
-    margin-bottom: 16px;
     color: var(--text-main);
-    line-height: 1.72;
+    line-height: 1.65;
+    font-size: 0.98rem;
   }
 
   .flow-list span {
@@ -283,38 +406,58 @@
   .rule {
     height: 1px;
     background: linear-gradient(90deg, transparent, rgba(255, 230, 153, 0.3), rgba(56, 189, 248, 0.3), transparent);
-    margin: 56px 0;
+    margin: 48px 0;
   }
 
-  .telemetry-strip {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 28px;
-    padding: 16px 0;
-    font-size: 0.9rem;
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin: 24px 0 18px;
+  }
+
+  .telemetry-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+
+  .telemetry-card small {
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
     color: var(--text-muted);
+    margin-bottom: 4px;
   }
 
-  .telemetry-strip b {
+  .telemetry-card b {
+    font-size: 0.98rem;
     color: var(--cyan);
   }
 
   .inline-controls {
     display: flex;
     flex-wrap: wrap;
-    gap: 20px;
+    gap: 12px;
     margin-top: 14px;
   }
 
   .ghost-action {
-    background: none;
-    border: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 14px;
     color: var(--gold);
-    font-size: 0.95rem;
+    font-size: 0.86rem;
     font-weight: 600;
     cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 4px;
+    transition: border-color 0.2s ease;
+  }
+
+  .ghost-action:hover {
+    border-color: var(--gold);
   }
 
   footer {
@@ -323,17 +466,17 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding-top: 32px;
-    border-top: 1px solid rgba(148, 163, 184, 0.16);
-    margin-top: 64px;
-    font-size: 0.9rem;
+    padding-top: 28px;
+    border-top: 1px solid var(--border);
+    margin-top: 56px;
+    font-size: 0.88rem;
     color: var(--text-muted);
   }
 
   .footer-brand {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
   }
 
   .footer-brand img {
@@ -343,9 +486,16 @@
     object-fit: cover;
   }
 
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+
   footer a {
     color: var(--cyan);
     text-decoration: none;
+    font-weight: 600;
   }
 
   footer a:hover {
@@ -379,13 +529,13 @@
     background: var(--bg-panel);
     border: 1px solid rgba(56, 189, 248, 0.45);
     border-radius: 16px;
-    padding: 28px;
+    padding: 26px;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
   }
 
   .consent-sheet h3 {
-    font-size: 1.2rem;
-    margin-bottom: 12px;
+    font-size: 1.18rem;
+    margin-bottom: 10px;
     background: linear-gradient(90deg, var(--gold), var(--cyan));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -393,14 +543,14 @@
 
   .consent-sheet p {
     color: var(--text-muted);
-    font-size: 0.96rem;
-    margin-bottom: 22px;
-    line-height: 1.7;
+    font-size: 0.94rem;
+    margin-bottom: 20px;
+    line-height: 1.65;
   }
 
   .consent-btn {
     width: 100%;
-    padding: 14px 18px;
+    padding: 13px 18px;
     border: none;
     border-radius: 10px;
     font-weight: 700;
@@ -409,28 +559,40 @@
     cursor: pointer;
   }
 
-  @media (max-width: 600px) {
-    .page-wrap { padding: 30px 18px 72px; }
-    header { margin-bottom: 44px; }
+  @media (max-width: 640px) {
+    .page-wrap { padding: 0 16px 72px; }
+    header { margin-bottom: 36px; padding: 12px 0; }
+    .brand-name { font-size: 1.05rem; }
+    .cta-row { flex-direction: column; align-items: stretch; }
+    .cta-link, .cta-secondary { width: 100%; }
   }
 </style>
 </head>
 <body>
+<div id="scroll-progress" aria-hidden="true"></div>
 <canvas id="bg-canvas"></canvas>
 <div class="ambient-wash"></div>
 
 <div class="page-wrap">
   <header>
     <div class="brand">
-      <img id="header-logo" src="assets/image_40738317%20(1).jpg" alt="AnthoCode Studio Lab" onerror="handleLogoFallback(this)">
+      <img id="header-logo" src="assets/AnthoCodeSL-brand-logo.jpg" alt="AnthoCode Studio Lab" onerror="handleLogoFallback(this)">
       <span class="brand-name">AnthoCode Studio Lab</span>
     </div>
+    <nav class="nav-actions" aria-label="Primary actions">
+      <a class="nav-pill" id="header-auth-link" href="live_code_tools/authentication.html">Sign In</a>
+    </nav>
   </header>
 
   <main>
     <section class="hero reveal visible">
       <span class="eyebrow">Developer Architecture Guide</span>
       <h1>Local-First Engineering Without Server Bottlenecks</h1>
+      <div class="status-pills">
+        <span class="status-pill live">● Local-First VFS</span>
+        <span class="status-pill">Zero Tracking Cookies</span>
+        <span class="status-pill">Firebase Auth Ready</span>
+      </div>
       <p class="hero-lead">
         AnthoCode Studio Lab is engineered for developers, builders, and creators who want a zero-latency, private,
         and self-contained software workspace. Traditional online coding platforms send every keystroke through remote
@@ -443,10 +605,15 @@
         the workspace responds immediately without waiting on remote servers. Your projects remain completely under your
         control—ready to inspect, test, back up, and share whenever you decide.
       </p>
-      <a class="cta-link" href="live_code_tools/anthocode_studio_lab_preview/anthocode_studio_lab.html">
-        <span>Enter Studio Workspace</span>
-        <span aria-hidden="true">→</span>
-      </a>
+      <div class="cta-row">
+        <a class="cta-link" href="live_code_tools/anthocode_studio_lab_preview/anthocode_studio_lab.html">
+          <span>Enter Studio Workspace</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a class="cta-secondary" href="live_code_tools/authentication.html">
+          <span>Sign In / Sync Account</span>
+        </a>
+      </div>
     </section>
 
     <div class="marquee-shell" aria-label="Partner and ecosystem logos">
@@ -503,7 +670,7 @@
         <li><span>01 · Fast Memory Indexing:</span> Active files stay indexed in memory for immediate tab switching, syntax highlighting, and line-level navigation.</li>
         <li><span>02 · Atomic Save Updates:</span> Changes write cleanly to local storage as you work, keeping your workspace safe from accidental reloads.</li>
         <li><span>03 · Portable JSON Snapshots:</span> Export complete multi-file folders as a single readable file and restore them anytime through the File Database module.</li>
-        <li><span>04 · Modular File Layout:</span> Editor, database, settings, and project routing remain separated so the platform stays maintainable as you scale.</li>
+        <li><span>04 · Modular File Layout:</span> Editor, database, settings, and authentication remain cleanly separated so the platform stays maintainable as you scale.</li>
       </ul>
     </article>
 
@@ -553,10 +720,23 @@
         checks, offline resource readiness indicators, high-contrast focus mode, and outdated CDN checks.
       </p>
 
-      <div class="telemetry-strip">
-        <span>Storage: <b id="storage-readout">Checking...</b></span>
-        <span>Viewport: <b id="viewport-readout">0×0</b></span>
-        <span>Renderer: <b id="renderer-readout">Initializing</b></span>
+      <div class="telemetry-grid">
+        <div class="telemetry-card">
+          <small>Local Storage</small>
+          <b id="storage-readout">Checking...</b>
+        </div>
+        <div class="telemetry-card">
+          <small>Viewport</small>
+          <b id="viewport-readout">0×0</b>
+        </div>
+        <div class="telemetry-card">
+          <small>Renderer</small>
+          <b id="renderer-readout">Initializing</b>
+        </div>
+        <div class="telemetry-card">
+          <small>Account Status</small>
+          <b id="auth-readout">Guest</b>
+        </div>
       </div>
 
       <div class="inline-controls">
@@ -568,12 +748,13 @@
 
   <footer>
     <div class="footer-brand">
-      <img src="assets/image_40738317%20(1).jpg" alt="AnthoCode Excel" onerror="handleLogoFallback(this)">
+      <img src="assets/AnthoCodeSL-brand-logo.jpg" alt="AnthoCode Excel" onerror="handleLogoFallback(this)">
       <span><strong>AnthoCode Excel</strong> · G-Tech AnthoFlock</span>
     </div>
-    <a href="live_code_tools/terms%20%26%20conditions.html">
-      Terms &amp; Conditions
-    </a>
+    <div class="footer-links">
+      <a href="live_code_tools/authentication.html">Sign In</a>
+      <a href="live_code_tools/terms%20%26%20conditions.html">Terms &amp; Conditions</a>
+    </div>
   </footer>
 </div>
 
@@ -591,7 +772,9 @@
 
 <script>
   const CONSENT_KEY = 'anthocode_v7_storage_accepted';
-  const LOGO_PATH = 'assets/image_40738317%20(1).jpg';
+  const AUTH_KEY = 'anthocode_v7_auth';
+  const PRIMARY_LOGO = 'assets/AnthoCodeSL-brand-logo.jpg';
+  const LEGACY_LOGO = 'assets/image_40738317%20(1).jpg';
 
   function fallbackLogoDataUrl() {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFE699"/><stop offset="55%" stop-color="#7C4DFF"/><stop offset="100%" stop-color="#38BDF8"/></linearGradient></defs><rect width="128" height="128" rx="28" fill="#0B1124"/><polygon points="64,18 106,64 64,110 22,64" fill="none" stroke="url(#g)" stroke-width="8"/><circle cx="64" cy="64" r="16" fill="#FFE699"/></svg>`;
@@ -599,9 +782,14 @@
   }
 
   function handleLogoFallback(img) {
-    if (img.dataset.fallbackApplied) return;
-    img.dataset.fallbackApplied = '1';
-    img.src = fallbackLogoDataUrl();
+    const step = img.dataset.fallbackStep || '0';
+    if (step === '0') {
+      img.dataset.fallbackStep = '1';
+      img.src = LEGACY_LOGO;
+    } else if (step === '1') {
+      img.dataset.fallbackStep = '2';
+      img.src = fallbackLogoDataUrl();
+    }
   }
 
   function swapFallbackIcon(img, kind) {
@@ -620,11 +808,27 @@
   }
 
   function acceptLocalStorage() {
-    try {
-      localStorage.setItem(CONSENT_KEY, 'true');
-    } catch (_) {}
+    try { localStorage.setItem(CONSENT_KEY, 'true'); } catch (_) {}
     document.getElementById('consent-modal').classList.remove('open');
     updateTelemetry();
+  }
+
+  function updateAuthUI() {
+    const link = document.getElementById('header-auth-link');
+    const readout = document.getElementById('auth-readout');
+    try {
+      const auth = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+      if (auth && auth.authenticated) {
+        const shortName = auth.displayName || (auth.email ? auth.email.split('@')[0] : 'Account');
+        link.textContent = `● ${shortName}`;
+        link.classList.add('signed-in');
+        readout.textContent = auth.email || 'Signed In';
+        return;
+      }
+    } catch (_) {}
+    link.textContent = 'Sign In';
+    link.classList.remove('signed-in');
+    readout.textContent = 'Guest';
   }
 
   function updateTelemetry() {
@@ -639,6 +843,16 @@
     } catch (_) {
       document.getElementById('storage-readout').textContent = 'Unavailable';
     }
+    updateAuthUI();
+  }
+
+  function initScrollProgress() {
+    const bar = document.getElementById('scroll-progress');
+    window.addEventListener('scroll', () => {
+      const doc = document.documentElement;
+      const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+      bar.style.width = `${Math.min(100, (window.scrollY / max) * 100)}%`;
+    }, { passive: true });
   }
 
   function initScrollReveal() {
@@ -677,7 +891,7 @@
 
       const group = new THREE.Group();
       const loader = new THREE.TextureLoader();
-      const tex = loader.load(LOGO_PATH, undefined, undefined, () => {
+      const tex = loader.load(PRIMARY_LOGO, undefined, undefined, () => {
         plateMat.map = new THREE.CanvasTexture((() => {
           const c = document.createElement('canvas');
           c.width = 256; c.height = 256;
@@ -740,6 +954,7 @@
   }
 
   updateTelemetry();
+  initScrollProgress();
   initScrollReveal();
   initLogoScene();
 
