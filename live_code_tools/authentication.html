@@ -184,7 +184,6 @@
     const SYNC_QUEUE_KEY = 'anthocode_v7_sync_queue';
     const LAB_TARGET = 'anthocode_studio_lab_preview/anthocode_studio_lab.html';
     const CONFIG_ENDPOINT = '/api/FIREBASE_CONFIG';
-    const CONFIG_BEARER_TOKEN = '';
 
     let mode = 'in';
     let fbApp = null;
@@ -324,19 +323,14 @@
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 10000);
       const url = new URL(CONFIG_ENDPOINT, window.location.origin).toString();
-      setStatus(`POST ${url} (token:${CONFIG_BEARER_TOKEN ? 'set' : 'empty'})`, 'warn');
+      setStatus(`POST ${url} (no bearer token)`, 'warn');
 
       try {
-        const headers = { 'Accept': 'application/json' };
-        if (CONFIG_BEARER_TOKEN) {
-          headers['Authorization'] = `Bearer ${CONFIG_BEARER_TOKEN}`;
-        }
-
         const res = await fetch(url, {
           method: 'POST',
           credentials: 'same-origin',
           cache: 'no-store',
-          headers,
+          headers: { 'Accept': 'application/json' },
           signal: controller.signal
         });
         clearTimeout(timer);
