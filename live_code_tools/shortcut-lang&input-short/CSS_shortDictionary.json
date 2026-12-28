@@ -1,1 +1,8 @@
-hi
+{
+  "lang": "css",
+  "snippets": {
+    "flex": "display: flex;\nalign-items: center;\njustify-content: center;",
+    "grid": "display: grid;\ngrid-template-columns: repeat(auto-fit, minmax(220px, 1fr));\ngap: 16px;",
+    "grad": "background: linear-gradient(120deg, #FFE699, #7C4DFF, #38BDF8);"
+  }
+}
