@@ -1,16 +1,451 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Workspace Settings · AnthoCode Studio Lab</title>
-  <link rel="icon" href="../../assets/AnthoCodeSL-brand-logo.jpg">
-  <script>
-    location.replace('studio-settings.html');
-  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Studio Settings · AnthoCode Studio Lab XL</title>
+<link rel="icon" type="image/jpeg" href="../../assets/AnthoCodeSL-brand-logo.jpg">
+<style>
+  :root {
+    --bg: #070A14;
+    --panel: #0F1526;
+    --surface: #172038;
+    --border: #273454;
+    --text: #EEF3FF;
+    --muted: #8FA4CA;
+    --accent: #7C4DFF;
+    --gold: #FFE699;
+    --cyan: #38BDF8;
+    --danger: #FF5370;
+    --success: #34D399;
+    --radius: 12px;
+  }
+  body.light {
+    --bg: #F4F6FB;
+    --panel: #FFFFFF;
+    --surface: #EDF1F8;
+    --border: #D5DCEB;
+    --text: #111827;
+    --muted: #52607A;
+    --gold: #B45309;
+    --cyan: #0284C7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  html, body { min-height: 100%; background: var(--bg); color: var(--text); }
+
+  header {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.18);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand h1 { font-size: 1rem; font-weight: 800; letter-spacing: 0.2px; }
+  .brand small { display: block; font-size: 0.72rem; color: var(--muted); }
+  .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    padding: 7px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn.primary { background: linear-gradient(120deg, #D99B26, #7C4DFF, #1D4ED8); color: #fff; border: none; }
+  .btn.danger { color: var(--danger); border-color: rgba(255,83,112,0.4); }
+
+  .container { max-width: 1080px; margin: 0 auto; padding: 18px 14px 48px; }
+
+  .top-bar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .search-box {
+    flex: 1; min-width: 220px; padding: 10px 14px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--panel); color: var(--text);
+    font-size: 0.88rem; outline: none;
+  }
+  .stats-pill {
+    font-size: 0.76rem; font-weight: 700; padding: 7px 12px; border-radius: 999px;
+    background: var(--panel); border: 1px solid var(--border); color: var(--cyan);
+  }
+
+  .quota-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px; margin-bottom: 18px;
+  }
+  .quota-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 8px; }
+  .quota-track { height: 10px; border-radius: 999px; background: var(--surface); overflow: hidden; }
+  .quota-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--success), var(--cyan), var(--accent)); transition: width .25s; }
+
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px;
+  }
+  .section {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .section-head {
+    padding: 12px 15px; background: var(--surface); border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .section-head h2 { font-size: 0.88rem; font-weight: 800; color: var(--gold); }
+  .section-head span { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+
+  .row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 15px; border-bottom: 1px solid rgba(127,144,178,0.12);
+  }
+  .row:last-child { border-bottom: none; }
+  .row.hidden { display: none; }
+  .meta { flex: 1; min-width: 0; }
+  .meta label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 2px; }
+  .meta small { display: block; font-size: 0.73rem; color: var(--muted); line-height: 1.35; }
+
+  .ctrl select, .ctrl input[type="number"], .ctrl input[type="text"] {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 9px; font-size: 0.8rem; outline: none; max-width: 140px;
+  }
+  .ctrl input[type="color"] {
+    width: 38px; height: 28px; border: 1px solid var(--border); border-radius: 6px;
+    background: transparent; cursor: pointer;
+  }
+
+  /* Toggle Switch */
+  .switch { position: relative; display: inline-block; width: 42px; height: 23px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; cursor: pointer; inset: 0; background: #475569;
+    border-radius: 999px; transition: .2s;
+  }
+  .slider::before {
+    content: ""; position: absolute; height: 17px; width: 17px; left: 3px; bottom: 3px;
+    background: #fff; border-radius: 50%; transition: .2s;
+  }
+  .switch input:checked + .slider { background: var(--accent); }
+  .switch input:checked + .slider::before { transform: translateX(19px); }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--panel); color: var(--text); border: 1px solid var(--gold);
+    padding: 10px 18px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35); opacity: 0; pointer-events: none; transition: opacity .2s;
+    z-index: 90;
+  }
+  .toast.show { opacity: 1; }
+</style>
 </head>
 <body>
-  <p>Redirecting to <a href="studio-settings.html">Studio Settings</a>...</p>
+<header>
+  <div class="brand">
+    <div>
+      <h1>Studio Settings</h1>
+      <small>AnthoCode Studio Lab · G-Tech AnthoFlock XL</small>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span class="stats-pill" id="fb-status">Local Sync</span>
+    <a class="btn" href="anthocode_studio_lab.html">← Back to Lab</a>
+    <button class="btn primary" onclick="saveAll(true)">Save Changes</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="top-bar">
+    <input type="text" id="setting-search" class="search-box" placeholder="Search 36 studio settings (keyboard, resizer, firebase, preview, history...)" oninput="filterSettings()">
+    <button class="btn" onclick="exportSettings()">Export JSON</button>
+    <button class="btn danger" onclick="resetDefaults()">Reset Defaults</button>
+  </div>
+
+  <div class="quota-card">
+    <div class="quota-top">
+      <span>Workspace Storage Usage (500 MB Cloud Threshold)</span>
+      <span id="quota-label">0.00 MB / 500 MB</span>
+    </div>
+    <div class="quota-track"><div class="quota-fill" id="quota-fill"></div></div>
+  </div>
+
+  <div class="grid" id="settings-grid"></div>
+</div>
+
+<div class="toast" id="toast">Settings saved!</div>
+
+<script type="module">
+  try {
+    const mod = await import('../../functions/FIREBASE_CONFIG.js');
+    if (mod?.FIREBASE_CONFIG?.apiKey && mod?.FIREBASE_CONFIG?.projectId) {
+      const el = document.getElementById('fb-status');
+      el.textContent = 'Firebase Linked';
+      el.style.color = '#34D399';
+    }
+  } catch (_) {}
+</script>
+
+<script>
+const SETTINGS_KEY = 'anthocode_v7_settings';
+const VFS_KEY = 'anthocode_v7_files';
+const MAX_QUOTA_BYTES = 500 * 1024 * 1024;
+
+const DEFAULTS = {
+  // 1. Editor & Layout (6)
+  editorFontSize: 13,
+  editorLineHeight: 20,
+  tabSize: 2,
+  fontFamily: "'Fira Code', Consolas, monospace",
+  wordWrap: true,
+  showMinimap: true,
+  // 2. Visual & Theme (5)
+  themeMode: 'dark',
+  accentColor: '#7C4DFF',
+  showGridOverlay: false,
+  gridSizePx: 20,
+  highContrastSyntax: false,
+  // 3. Resizer & Workspace (4)
+  resizerHoldSeconds: 5,
+  resizerDefaultSplit: 50,
+  showResizerUnlockBadge: true,
+  lockLineGutter: true,
+  // 4. Global Keyboard & Input (6)
+  keyboardMode: 'custom',
+  customDefaultLayer: 'letters',
+  keyHeightPx: 40,
+  keyFontSizePx: 14,
+  showSmartStrip: true,
+  altHoldDelayMs: 340,
+  // 5. Preview & Device Controls (5) — moved out of Lab header
+  previewDevice: 'responsive',
+  previewCustomWidth: 390,
+  autoRunOnEdit: false,
+  liveHmrInject: true,
+  iframeAllowScripts: true,
+  // 6. Terminal, Profiler & Alerts (5)
+  dedupeConsoleErrors: true,
+  enableJsProfiler: true,
+  enableAstLinter: true,
+  useBrandedAlerts: true,
+  autoClearConsoleOnRun: true,
+  // 7. History, Sync & Storage (5) — History moved out of Lab header
+  enableHistoryTracking: true,
+  maxHistorySnapshots: 30,
+  firebaseRealtimeSync: true,
+  syncDebounceMs: 400,
+  enforceStorageLock: true
+};
+
+const SCHEMA = [
+  {
+    title: 'Editor & Layout',
+    items: [
+      { key: 'editorFontSize', label: 'Editor Font Size (px)', desc: 'Controls code and line gutter font size.', type: 'number', min: 10, max: 24 },
+      { key: 'editorLineHeight', label: 'Line Height (px)', desc: 'Locked 1:1 between code and line numbers.', type: 'number', min: 14, max: 36 },
+      { key: 'tabSize', label: 'Tab Size (spaces)', desc: 'Width of a tab character in the editor.', type: 'select', options: [['2','2 spaces'],['4','4 spaces'],['8','8 spaces']] },
+      { key: 'fontFamily', label: 'Editor Font Family', desc: 'Monospace typeface used in the workspace.', type: 'select', options: [["'Fira Code', Consolas, monospace","Fira Code"], ["'JetBrains Mono', monospace","JetBrains Mono"], ["Consolas, monospace","Consolas"], ["monospace","System Mono"]] },
+      { key: 'wordWrap', label: 'Word Wrap (No Overflow)', desc: 'Wraps long lines so code is never hidden.', type: 'toggle' },
+      { key: 'showMinimap', label: 'Semantic Minimap', desc: 'Shows structural block bars along the edge.', type: 'toggle' }
+    ]
+  },
+  {
+    title: 'Visual & Theme',
+    items: [
+      { key: 'themeMode', label: 'Dashboard Theme', desc: 'Switch between Light and Dark studio modes.', type: 'select', options: [['light','Light Mode'],['dark','Dark Mode']] },
+      { key: 'accentColor', label: 'UI Accent Color', desc: 'Primary highlight color for controls.', type: 'color' },
+      { key: 'showGridOverlay', label: 'Canvas Grid Overlay', desc: 'Default state for the visual alignment grid.', type: 'toggle' },
+      { key: 'gridSizePx', label: 'Grid Spacing (px)', desc: 'Cell size for the editor grid overlay.', type: 'number', min: 8, max: 64 },
+      { key: 'highContrastSyntax', label: 'High-Contrast Syntax', desc: 'Boosts token contrast for bright screens.', type: 'toggle' }
+    ]
+  },
+  {
+    title: 'Resizer & Workspace',
+    items: [
+      { key: 'resizerHoldSeconds', label: 'Unlock Hold Time (sec)', desc: 'Hold duration to unlock free divider drag.', type: 'number', min: 1, max: 10 },
+      { key: 'resizerDefaultSplit', label: 'Default Split Width (%)', desc: 'Starting width of the code editor pane.', type: 'number', min: 20, max: 80 },
+      { key: 'showResizerUnlockBadge', label: 'Show Unlock Badge', desc: 'Displays UNLOCKED label when drag is active.', type: 'toggle' },
+      { key: 'lockLineGutter', label: 'Hard-Lock Line Gutter', desc: 'Keeps line numbers rigidly synced on scroll.', type: 'toggle' }
+    ]
+  },
+  {
+    title: 'Global Keyboard & Input',
+    items: [
+      { key: 'keyboardMode', label: 'Global Keyboard Mode', desc: 'Enforces one active keyboard everywhere.', type: 'select', options: [['custom','Custom Keyboard'],['native','Native Keyboard']] },
+      { key: 'customDefaultLayer', label: 'Default Custom Layer', desc: 'Starting layer when opening the studio.', type: 'select', options: [['letters','ABC Letters'],['symbols','123 / Symbols']] },
+      { key: 'keyHeightPx', label: 'Custom Key Height (px)', desc: 'Touch height of each custom key.', type: 'number', min: 30, max: 58 },
+      { key: 'keyFontSizePx', label: 'Custom Key Font (px)', desc: 'Label size inside custom keyboard keys.', type: 'number', min: 11, max: 20 },
+      { key: 'showSmartStrip', label: 'Smart Suggestion Bar', desc: 'Shows tags & keywords above both keyboards.', type: 'toggle' },
+      { key: 'altHoldDelayMs', label: 'Long-Press Alt Delay (ms)', desc: 'Hold time to insert superscript key symbol.', type: 'number', min: 180, max: 800 }
+    ]
+  },
+  {
+    title: 'Preview & Device Controls',
+    items: [
+      { key: 'previewDevice', label: 'Preview Device Frame', desc: 'Moved from Lab header into Studio Settings.', type: 'select', options: [['responsive','Responsive Full'],['mobile','Mobile (390px)'],['tablet','Tablet (768px)'],['desktop','Desktop (1280px)']] },
+      { key: 'previewCustomWidth', label: 'Custom Frame Width (px)', desc: 'Used when a fixed device size is selected.', type: 'number', min: 280, max: 1920 },
+      { key: 'autoRunOnEdit', label: 'Auto-Run on Edit', desc: 'Automatically refreshes preview after pause.', type: 'toggle' },
+      { key: 'liveHmrInject', label: 'Hot Module Replacement', desc: 'Patches CSS/JS without full iframe reload.', type: 'toggle' },
+      { key: 'iframeAllowScripts', label: 'Allow Preview Scripts', desc: 'Enables JS execution inside sandboxed iframe.', type: 'toggle' }
+    ]
+  },
+  {
+    title: 'Terminal, Profiler & Alerts',
+    items: [
+      { key: 'dedupeConsoleErrors', label: 'Deduplicate Console Errors', desc: 'Prevents repeated errors spamming the log.', type: 'toggle' },
+      { key: 'enableJsProfiler', label: 'JS Execution Profiler', desc: 'Tracks render runtime in milliseconds.', type: 'toggle' },
+      { key: 'enableAstLinter', label: 'Background Syntax Linter', desc: 'Checks JS syntax automatically on pause.', type: 'toggle' },
+      { key: 'useBrandedAlerts', label: 'Branded AnthoFlock XL Alerts', desc: 'Replaces blank browser alerts with modal.', type: 'toggle' },
+      { key: 'autoClearConsoleOnRun', label: 'Auto-Clear on Run', desc: 'Clears terminal output on each manual Run.', type: 'toggle' }
+    ]
+  },
+  {
+    title: 'History, Sync & Storage',
+    items: [
+      { key: 'enableHistoryTracking', label: 'Enable History Tracking', desc: 'Moved from Lab header into Studio Settings.', type: 'toggle' },
+      { key: 'maxHistorySnapshots', label: 'Max History Snapshots', desc: 'Number of saved undo states per file.', type: 'number', min: 5, max: 100 },
+      { key: 'firebaseRealtimeSync', label: 'Firebase Real-Time Sync', desc: 'Syncs edits via functions/FIREBASE_CONFIG.js.', type: 'toggle' },
+      { key: 'syncDebounceMs', label: 'Sync Debounce (ms)', desc: 'Delay after typing before syncing changes.', type: 'number', min: 150, max: 2000 },
+      { key: 'enforceStorageLock', label: 'Enforce 500 MB Lock', desc: 'Blocks writes with warning if limit hit.', type: 'toggle' }
+    ]
+  }
+];
+
+let state = loadState();
+
+function loadState() {
+  try {
+    return { ...DEFAULTS, ...(JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')) };
+  } catch { return { ...DEFAULTS }; }
+}
+
+function applyTheme() {
+  document.body.classList.toggle('light', state.themeMode === 'light');
+  document.documentElement.style.setProperty('--accent', state.accentColor || '#7C4DFF');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function saveAll(toast = false) {
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(state));
+  applyTheme();
+  if (toast) showToast('All 36 settings saved!');
+}
+
+function renderQuota() {
+  try {
+    const files = JSON.parse(localStorage.getItem(VFS_KEY) || '{}');
+    const bytes = Object.values(files).reduce((a, v) => a + new Blob([String(v || '')]).size, 0);
+    const mb = (bytes / (1024 * 1024)).toFixed(2);
+    const pct = Math.min(100, (bytes / MAX_QUOTA_BYTES) * 100);
+    document.getElementById('quota-label').textContent = `${mb} MB / 500 MB`;
+    document.getElementById('quota-fill').style.width = `${pct}%`;
+  } catch (_) {}
+}
+
+function renderSettings() {
+  const grid = document.getElementById('settings-grid');
+  grid.innerHTML = '';
+
+  SCHEMA.forEach(group => {
+    const card = document.createElement('section');
+    card.className = 'section';
+
+    const head = document.createElement('div');
+    head.className = 'section-head';
+    head.innerHTML = `<h2>${group.title}</h2><span>${group.items.length} settings</span>`;
+    card.appendChild(head);
+
+    group.items.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.dataset.search = `${group.title} ${item.label} ${item.desc} ${item.key}`.toLowerCase();
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.innerHTML = `<label>${item.label}</label><small>${item.desc}</small>`;
+
+      const ctrl = document.createElement('div');
+      ctrl.className = 'ctrl';
+
+      if (item.type === 'toggle') {
+        const sw = document.createElement('label');
+        sw.className = 'switch';
+        const inp = document.createElement('input');
+        inp.type = 'checkbox';
+        inp.checked = Boolean(state[item.key]);
+        inp.onchange = () => { state[item.key] = inp.checked; saveAll(false); };
+        const sl = document.createElement('span');
+        sl.className = 'slider';
+        sw.append(inp, sl);
+        ctrl.appendChild(sw);
+      } else if (item.type === 'select') {
+        const sel = document.createElement('select');
+        item.options.forEach(([val, text]) => {
+          const opt = document.createElement('option');
+          opt.value = val; opt.textContent = text;
+          if (String(state[item.key]) === String(val)) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.onchange = () => {
+          state[item.key] = isNaN(Number(sel.value)) ? sel.value : Number(sel.value);
+          saveAll(false);
+        };
+        ctrl.appendChild(sel);
+      } else if (item.type === 'number') {
+        const inp = document.createElement('input');
+        inp.type = 'number';
+        inp.min = item.min; inp.max = item.max;
+        inp.value = state[item.key];
+        inp.onchange = () => { state[item.key] = Number(inp.value); saveAll(false); };
+        ctrl.appendChild(inp);
+      } else if (item.type === 'color') {
+        const inp = document.createElement('input');
+        inp.type = 'color';
+        inp.value = state[item.key];
+        inp.oninput = () => { state[item.key] = inp.value; saveAll(false); };
+        ctrl.appendChild(inp);
+      }
+
+      row.append(meta, ctrl);
+      card.appendChild(row);
+    });
+
+    grid.appendChild(card);
+  });
+}
+
+function filterSettings() {
+  const q = (document.getElementById('setting-search').value || '').toLowerCase().trim();
+  document.querySelectorAll('.section').forEach(sec => {
+    let visible = 0;
+    sec.querySelectorAll('.row').forEach(row => {
+      const match = !q || row.dataset.search.includes(q);
+      row.classList.toggle('hidden', !match);
+      if (match) visible++;
+    });
+    sec.style.display = visible ? '' : 'none';
+  });
+}
+
+function exportSettings() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'anthocode-studio-settings.json';
+  a.click();
+  showToast('Exported JSON!');
+}
+
+function resetDefaults() {
+  state = { ...DEFAULTS };
+  saveAll(false);
+  renderSettings();
+  showToast('Defaults restored');
+}
+
+applyTheme();
+renderQuota();
+renderSettings();
+</script>
 </body>
 </html>
- 
