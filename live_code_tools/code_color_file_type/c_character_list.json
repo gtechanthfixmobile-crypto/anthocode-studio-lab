@@ -1,1 +1,5 @@
-if do of do
+{
+  "language": "c",
+  "keywords": ["int", "char", "float", "double", "void", "struct", "return", "if", "else", "for", "while", "switch", "case", "break", "const", "sizeof", "typedef"],
+  "symbols": ["#", "{", "}", "(", ")", "[", "]", ";", "*", "&", "->", ".", "==", "!="]
+}
