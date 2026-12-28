@@ -24,6 +24,7 @@
     .toggle-btn{flex:1;padding:9px;background:transparent;border:none;color:var(--muted);font-weight:700;font-size:0.85rem;cursor:pointer;border-radius:6px;transition:.2s;display:flex;align-items:center;justify-content:center;gap:6px;}
     .toggle-btn.active{background:var(--surface);color:var(--gold);}
     .field{margin-bottom:14px;}
+    .field.hidden, .hidden{display:none !important;}
     label{display:flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:700;margin-bottom:6px;color:var(--text);}
     .input-wrap{position:relative;display:flex;align-items:center;}
     input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:12px;color:var(--text);font-size:0.92rem;outline:none;transition:border-color .15s;}
@@ -50,7 +51,6 @@
     .status-box.err{border-color:rgba(255,83,112,.55);color:var(--danger);}
     .status-box.ok{border-color:rgba(52,211,153,.55);color:var(--success);}
     .status-box.warn{border-color:rgba(251,191,36,.55);color:var(--warn);}
-    .meta-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:0.76rem;}
     .link-btn{background:none;border:none;color:var(--cyan);font-weight:600;cursor:pointer;padding:0;text-decoration:none;}
     .link-btn:hover{text-decoration:underline;}
     .footer-links{display:flex;justify-content:space-between;margin-top:18px;font-size:0.78rem;}
@@ -90,7 +90,7 @@
       <span>Continue with Google</span>
     </button>
 
-    <div class="divider">OR EMAIL &amp; PASSWORD</div>
+    <div class="divider" id="auth-divider">OR EMAIL &amp; PASSWORD</div>
 
     <form id="auth-form" onsubmit="authEmail(event)" novalidate>
       <div class="field">
@@ -100,6 +100,7 @@
         </label>
         <input type="email" id="email" required autocomplete="email" placeholder="developer@anthocode.io">
       </div>
+
       <div class="field">
         <label for="password">
           <img class="ui-icon-sm" src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/lock.svg" alt="" onerror="this.style.display='none'">
@@ -107,7 +108,7 @@
         </label>
         <div class="input-wrap">
           <input type="password" id="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters">
-          <button type="button" class="pw-toggle" id="pw-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility()">
+          <button type="button" class="pw-toggle" id="pw-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility('password', 'pw-toggle', 'pw-icon')">
             <img id="pw-icon" class="ui-icon" src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/eye.svg" alt="" onerror="this.style.display='none'">
           </button>
         </div>
@@ -117,6 +118,19 @@
         <div class="strength-text">
           <span id="strength-label">Password strength: —</span>
           <button type="button" class="link-btn" id="reset-btn" onclick="sendPasswordReset()">Forgot password?</button>
+        </div>
+      </div>
+
+      <div class="field hidden" id="confirm-field">
+        <label for="confirm-password">
+          <img class="ui-icon-sm" src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/lock.svg" alt="" onerror="this.style.display='none'">
+          <span>Confirm Password</span>
+        </label>
+        <div class="input-wrap">
+          <input type="password" id="confirm-password" minlength="6" autocomplete="new-password" placeholder="Re-enter your password">
+          <button type="button" class="pw-toggle" id="cpw-toggle" aria-label="Show confirm password" aria-pressed="false" onclick="togglePasswordVisibility('confirm-password', 'cpw-toggle', 'cpw-icon')">
+            <img id="cpw-icon" class="ui-icon" src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/eye.svg" alt="" onerror="this.style.display='none'">
+          </button>
         </div>
       </div>
 
@@ -159,7 +173,7 @@
       setPersistence,
       browserLocalPersistence
     } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js';
-    import { getDatabase, ref, update } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js';
+    import { getDatabase, ref, get, update } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js';
 
     const AUTH_SESSION_KEY = 'anthocode_v7_auth';
     const SYNC_QUEUE_KEY = 'anthocode_v7_sync_queue';
@@ -182,10 +196,11 @@
     const statusBox = document.getElementById('status-box');
     const submitBtn = document.getElementById('submit-btn');
     const googleBtn = document.getElementById('google-btn');
+    const authDivider = document.getElementById('auth-divider');
     const emailInput = document.getElementById('email');
     const passwordInput = document.getElementById('password');
-    const pwToggleBtn = document.getElementById('pw-toggle');
-    const pwIcon = document.getElementById('pw-icon');
+    const confirmField = document.getElementById('confirm-field');
+    const confirmPasswordInput = document.getElementById('confirm-password');
     const strengthFill = document.getElementById('strength-fill');
     const strengthLabel = document.getElementById('strength-label');
 
@@ -197,7 +212,7 @@
     function syncButtonStates() {
       const hasHumanCheck = Boolean(turnstileToken || fallbackHumanVerified);
       submitBtn.disabled = isBusy || !fbReady || !hasHumanCheck;
-      googleBtn.disabled = isBusy || !fbReady;
+      googleBtn.disabled = isBusy || !fbReady || mode === 'up';
     }
 
     function setBusy(busy) {
@@ -205,12 +220,15 @@
       syncButtonStates();
     }
 
-    window.togglePasswordVisibility = function togglePasswordVisibility() {
-      const nextVisible = passwordInput.type === 'password';
-      passwordInput.type = nextVisible ? 'text' : 'password';
-      pwToggleBtn.setAttribute('aria-pressed', String(nextVisible));
-      pwToggleBtn.setAttribute('aria-label', nextVisible ? 'Hide password' : 'Show password');
-      pwIcon.src = nextVisible
+    window.togglePasswordVisibility = function togglePasswordVisibility(inputId, btnId, iconId) {
+      const input = document.getElementById(inputId);
+      const btn = document.getElementById(btnId);
+      const icon = document.getElementById(iconId);
+      const nextVisible = input.type === 'password';
+      input.type = nextVisible ? 'text' : 'password';
+      btn.setAttribute('aria-pressed', String(nextVisible));
+      btn.setAttribute('aria-label', nextVisible ? 'Hide password' : 'Show password');
+      icon.src = nextVisible
         ? 'https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/eye-off.svg'
         : 'https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/eye.svg';
     };
@@ -245,10 +263,16 @@
       document.getElementById('tab-up').setAttribute('aria-selected', String(isSignUp));
       document.getElementById('auth-title').textContent = isSignUp ? 'Create Account' : 'Sign In';
       document.getElementById('auth-sub').textContent = isSignUp
-        ? 'Create your workspace account with email and password or Google.'
+        ? 'Create your workspace account using your email, password (6+ characters), and confirmation.'
         : 'Sign in with email and password or Google to sync your workspace profile.';
+      googleBtn.classList.toggle('hidden', isSignUp);
+      authDivider.classList.toggle('hidden', isSignUp);
+      confirmField.classList.toggle('hidden', !isSignUp);
+      confirmPasswordInput.required = isSignUp;
+      if (!isSignUp) confirmPasswordInput.value = '';
       submitBtn.querySelector('span').textContent = isSignUp ? 'Create Account' : 'Sign In to Studio Lab';
       passwordInput.setAttribute('autocomplete', isSignUp ? 'new-password' : 'current-password');
+      syncButtonStates();
     };
 
     function loadTurnstileScript() {
@@ -284,7 +308,7 @@
         syncButtonStates();
       });
       const text = document.createElement('span');
-      text.textContent = 'Verify you are human (add Turnstile sitekey for managed widget)';
+      text.textContent = 'Verify you are human';
       label.append(cb, text);
       target.appendChild(label);
       syncButtonStates();
@@ -371,13 +395,17 @@
             method: 'GET',
             credentials: 'same-origin',
             cache: 'no-store',
+            headers: {
+              'Accept': 'application/json',
+              'X-Requested-With': 'anthocode-app'
+            },
             signal: controller.signal
           });
           clearTimeout(timer);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
-          const cfg = data && data.config ? data.config : null;
-          if (!cfg || !cfg.apiKey || !cfg.projectId) {
+          const cfg = data?.firebaseConfig || data?.config || (data?.apiKey ? data : null);
+          if (!cfg || !cfg.apiKey || !cfg.authDomain || !cfg.projectId) {
             throw new Error('Incomplete Firebase config from server.');
           }
           return {
@@ -409,17 +437,24 @@
       redirectingToLab = true;
       saveLocalSession(user);
 
+      const now = Date.now();
       const profilePayload = {
         uid: user.uid,
-        email: user.email || '',
+        email: (user.email || '').toLowerCase(),
         displayName: user.displayName || (user.email ? user.email.split('@')[0] : 'Developer'),
         provider: methodLabel,
-        lastLogin: Date.now()
+        lastLogin: now
       };
 
       if (fbReady && fbDb) {
         try {
-          await update(ref(fbDb, `users/${user.uid}`), profilePayload);
+          const userRef = ref(fbDb, `users/${user.uid}`);
+          const snap = await get(userRef);
+          if (!snap.exists()) {
+            profilePayload.createdAt = now;
+            profilePayload.settings = { autoSync: true, theme: 'light' };
+          }
+          await update(userRef, profilePayload);
           await flushProfileQueue();
         } catch (_) {
           enqueueProfileSync(user.uid, profilePayload);
@@ -458,11 +493,16 @@
 
       const email = emailInput.value.trim().toLowerCase();
       const password = passwordInput.value;
+      const confirmPassword = confirmPasswordInput.value;
+
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return setStatus('Enter a valid email address.', 'err');
       }
       if (password.length < 6) {
-        return setStatus('Password must be at least 6 characters.', 'err');
+        return setStatus('Password must be at least 6 characters/digits.', 'err');
+      }
+      if (mode === 'up' && password !== confirmPassword) {
+        return setStatus('Passwords do not match. Re-enter both fields.', 'err');
       }
 
       setBusy(true);
@@ -480,6 +520,9 @@
     };
 
     window.authGoogle = async function authGoogle() {
+      if (mode === 'up') {
+        return setStatus('Use Email & Password to create a new account.', 'warn');
+      }
       if (!fbReady || !fbAuth) {
         return setStatus('Authentication service is still initializing.', 'err');
       }
@@ -537,7 +580,6 @@
       this.src = '../../assets/image_40738317%20(1).jpg';
     });
 
-    // Boot sequence
     setBusy(true);
     try {
       const { config, turnstileSiteKey: keyFromServer } = await fetchServerConfig();
