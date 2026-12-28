@@ -1,1 +1,5 @@
-hi go
+{
+  "language": "html",
+  "keywords": ["html", "head", "body", "main", "header", "footer", "section", "article", "div", "span", "a", "img", "script", "style", "link", "meta", "button", "input", "canvas"],
+  "symbols": ["<", ">", "/", "=", "\"", "'", "<!--", "-->"]
+}
