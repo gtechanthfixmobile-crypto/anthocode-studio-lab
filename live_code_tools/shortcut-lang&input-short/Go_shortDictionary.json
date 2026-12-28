@@ -1,1 +1,8 @@
-JBL
+{
+  "lang": "go",
+  "snippets": {
+    "main": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"$1\")\n}",
+    "fn": "func $1($2) $3 {\n\t$4\n}",
+    "pf": "fmt.Printf(\"$1\\n\", $2)"
+  }
+}
