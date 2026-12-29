@@ -1,1 +1,85 @@
-if
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTML Semantics Atlas · G-Tech AnthoFlock</title>
+<style>
+  :root{--bg:#F8FAFC;--card:#FFFFFF;--alt:#EFF6FF;--ink:#0F172A;--muted:#475569;--border:#CBD5E1;--accent:#1D4ED8;--soft:#DBEAFE;--code:#0F172A;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.74;}
+  header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);border-bottom:1px solid var(--border);padding:12px 20px;}
+  .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;max-width:1240px;margin:0 auto;}
+  .atlas-nav{display:flex;flex-wrap:wrap;gap:6px;max-width:1240px;margin:10px auto 0;}
+  .atlas-nav a{font-size:.8rem;padding:4px 9px;border-radius:999px;border:1px solid var(--border);color:var(--ink);text-decoration:none;background:#fff;}
+  .atlas-nav a.here{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700;}
+  main{max-width:1060px;margin:24px auto;padding:0 20px 72px;display:flex;flex-direction:column;gap:22px;}
+  section{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:12px;}
+  .tag{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);}
+  h1{font-size:2rem;line-height:1.2;} h2{font-size:1.4rem;}
+  .inspector{background:var(--alt);border:1px solid var(--border);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;}
+  button{padding:7px 12px;border-radius:8px;border:1px solid var(--border);background:#fff;cursor:pointer;font-weight:600;font-size:.86rem;}
+  button.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .out{background:#fff;border:1px solid var(--border);border-radius:8px;padding:12px;}
+  pre{background:var(--code);color:#E2E8F0;padding:14px;border-radius:8px;overflow-x:auto;font-size:.88rem;}
+  @media print{.atlas-nav,button{display:none!important;}section{border-color:#000;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><strong>HTML Semantics &amp; Document Structure</strong> <span style="color:var(--muted);font-size:.88rem;">· Study Edition</span></div>
+    <button onclick="window.print()">Print Monochrome Sheet</button>
+  </div>
+  <nav class="atlas-nav" aria-label="Language Atlas">
+    <a class="here" href="./learn-html.html">HTML</a>
+    <a href="./learn-css.html">CSS</a>
+    <a href="./learn-Scss.html">SCSS</a>
+    <a href="./learn-javascript.html">JavaScript</a>
+    <a href="./learn-typscript.html">TypeScript</a>
+    <a href="./learn-python.html">Python</a>
+    <a href="./learn-java.html">Java</a>
+    <a href="./learn-cplusplus.html">C++</a>
+    <a href="./learn-rust.html">Rust</a>
+    <a href="./learn-Go.html">Go</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <span class="tag">Document Foundations</span>
+    <h1>HTML Is a Meaning Tree, Not a Paint Brush</h1>
+    <p>HTML communicates hierarchy, intent, and relationships to browsers, search indexers, screen readers, and automation tools. Choosing structural tags over generic containers reduces ARIA boilerplate, improves keyboard navigation, and keeps document outlines predictable as teams scale.</p>
+  </section>
+  <section>
+    <span class="tag">Chapter 01</span>
+    <h2>Parsing, Quirks Mode &amp; Content Categories</h2>
+    <p>Every document begins with <code class="inline">&lt;!DOCTYPE html&gt;</code> so engines enter standards mode instead of legacy quirks layout rules. The HTML parser constructs a DOM tree while handling void elements, implicit closures, and foreign content namespaces such as SVG and MathML.</p>
+    <div class="inspector">
+      <strong>Interactive Landmark &amp; Role Inspector</strong>
+      <div class="btns" id="html-pills">
+        <button class="active" data-k="main" type="button">&lt;main&gt;</button>
+        <button data-k="nav" type="button">&lt;nav&gt;</button>
+        <button data-k="article" type="button">&lt;article&gt;</button>
+        <button data-k="dialog" type="button">&lt;dialog&gt;</button>
+      </div>
+      <div class="out" id="html-out"></div>
+    </div>
+  </section>
+  <section>
+    <span class="tag">Chapter 02</span>
+    <h2>Forms, Native Validation &amp; Media Resilience</h2>
+    <p>Native controls expose built-in focus rings, input modes, and constraint validation. Pair descriptive labels with explicit <code class="inline">for</code>/<code class="inline">id</code> bindings, provide <code class="inline">srcset</code>/sizes for responsive imagery, and reserve layout space with aspect ratios to prevent cumulative layout shift.</p>
+    <pre>&lt;label for="email-field"&gt;Student Email&lt;/label&gt;
+&lt;input id="email-field" type="email" autocomplete="email" required&gt;</pre>
+  </section>
+</main>
+<script>
+const MAP={main:"Marks the dominant content of the document; keep one visible &lt;main&gt; per page.",nav:"Groups major navigation blocks; label multiple &lt;nav&gt; regions with aria-label.",article:"Represents self-contained syndicatable content such as a lesson card or post.",dialog:"Provides top-layer modal/non-modal semantics with built-in Escape and focus-trap behavior."};
+const wrap=document.getElementById("html-pills"),out=document.getElementById("html-out");
+const render=(k)=>{wrap.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.k===k));out.innerHTML=MAP[k];};
+wrap.addEventListener("click",e=>{const b=e.target.closest("button");if(b)render(b.dataset.k);});
+render("main");
+</script>
+</body>
+</html>
