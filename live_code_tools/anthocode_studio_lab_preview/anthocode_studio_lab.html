@@ -22,7 +22,7 @@
   .hidden{display:none !important;}
   .app-root{display:flex;flex-direction:column;height:100vh;width:100vw;overflow:hidden;position:relative;}
 
-  header{display:flex;height:46px;align-items:center;justify-content:space-between;padding:0 8px;background:linear-gradient(90deg,rgba(124,77,255,0.28),var(--bg-panel),rgba(255,230,153,0.12));border-bottom:1px solid var(--border);gap:6px;z-index:20;}
+  header{display:flex;height:46px;align-items:center;justify-content:space-between;padding:0 10px;background:linear-gradient(90deg,rgba(124,77,255,0.28),var(--bg-panel),rgba(255,230,153,0.12));border-bottom:1px solid var(--border);gap:8px;z-index:20;}
   .header-left,.header-right{display:flex;align-items:center;gap:6px;overflow-x:auto;}
   .btn{background:var(--bg-panel);border:1px solid var(--border);color:var(--text-main);padding:5px 9px;font-size:11px;border-radius:6px;cursor:pointer;font-weight:600;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:5px;}
   .btn.primary{background:linear-gradient(120deg,#D99B26,#7C4DFF,#1D4ED8);color:#fff;border:none;}
@@ -32,7 +32,7 @@
   .btn.ai-live{box-shadow:0 0 14px rgba(192,132,252,0.85),0 0 28px rgba(56,189,248,0.45);border-color:var(--ai);background:rgba(192,132,252,0.18);color:#fff;}
 
   .file-badge{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;background:var(--bg-dark);border:1px solid var(--border);padding:4px 9px;border-radius:6px;color:var(--gold);}
-  .avatar-chip{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--gold);background:var(--bg-surface);color:var(--gold);font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;}
+  .avatar-chip{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--gold);background:var(--bg-surface);color:var(--gold);font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;cursor:pointer;}
   .avatar-chip img{width:100%;height:100%;object-fit:cover;display:block;}
 
   .status-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--success);box-shadow:0 0 8px var(--success);vertical-align:middle;}
@@ -41,12 +41,12 @@
   .status-dot.sync{background:var(--cyan);box-shadow:0 0 8px var(--cyan);}
   .status-dot.ai{background:var(--ai);box-shadow:0 0 8px var(--ai);}
 
-  .tab-bar{display:flex;gap:3px;background:var(--bg-panel);border-bottom:1px solid var(--border);overflow-x:auto;padding:4px 6px;min-height:34px;align-items:center;}
+  .tab-bar{display:flex;gap:3px;background:var(--bg-panel);border-bottom:1px solid var(--border);overflow-x:auto;padding:4px 8px;min-height:34px;align-items:center;}
   .tab{padding:4px 9px;font-size:11px;background:var(--bg-dark);border:1px solid var(--border);border-radius:5px 5px 0 0;cursor:pointer;display:flex;gap:6px;align-items:center;white-space:nowrap;}
   .tab.active{background:var(--bg-surface);border-color:var(--accent);color:var(--gold);}
   .lang-icon{width:15px;height:15px;border-radius:3px;object-fit:contain;flex-shrink:0;}
 
-  .workspace{display:flex;flex:1;overflow:hidden;position:relative;width:100%;min-height:0;}
+  .workspace{display:flex;flex:1;overflow:hidden;position:relative;width:100%;min-height:0;padding:6px;gap:0;background:var(--bg-dark);}
   .sidebar{position:absolute;top:0;left:-340px;width:320px;height:100%;background:var(--bg-panel);border-right:1px solid var(--border);z-index:35;transition:left .22s;display:flex;flex-direction:column;}
   .sidebar.open{left:0;}
   .sidebar-header{padding:10px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);font-size:12px;font-weight:700;background:var(--bg-surface);}
@@ -61,51 +61,51 @@
   .file-meta{display:flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;}
   .quota-bar{padding:7px 10px;border-top:1px solid var(--border);font-size:10px;color:var(--text-muted);background:var(--bg-dark);display:flex;justify-content:space-between;align-items:center;}
 
-  .editor-section{width:50%;display:flex;flex-direction:column;background:var(--bg-dark);position:relative;flex-shrink:0;min-width:140px;overflow:hidden;}
-  .editor-status{display:flex;justify-content:space-between;align-items:center;background:var(--bg-panel);border-bottom:1px solid var(--border);padding:5px 10px;font-size:10px;color:var(--text-muted);font-weight:700;}
+  .editor-section{width:50%;display:flex;flex-direction:column;background:var(--bg-dark);border:1px solid var(--border);border-radius:8px;position:relative;flex-shrink:0;min-width:160px;overflow:hidden;}
+  .editor-status{display:flex;justify-content:space-between;align-items:center;background:var(--bg-panel);border-bottom:1px solid var(--border);padding:6px 10px;font-size:10px;color:var(--text-muted);font-weight:700;}
   .editor-status span.hl{color:var(--gold);}
   .editor-core{display:flex;flex:1;overflow:hidden;position:relative;min-height:0;}
   .grid-overlay{position:absolute;inset:0;pointer-events:none;z-index:3;background-image:linear-gradient(to right,rgba(56,189,248,.12) 1px,transparent 1px),linear-gradient(to bottom,rgba(56,189,248,.12) 1px,transparent 1px);background-size:20px 20px;}
 
-  .line-gutter{width:46px;background:#0B0F1E;color:#54658A;text-align:right;padding:12px 6px 12px 2px;font-size:var(--editor-font);line-height:var(--editor-line-height);border-right:1px solid var(--border);overflow:hidden;flex-shrink:0;}
-  .line-gutter div{height:var(--editor-line-height);line-height:var(--editor-line-height);overflow:hidden;}
+  /* Locked Line Gutter aligned identically to editor padding & line-height */
+  .line-gutter{width:48px;background:#0B0F1E;color:#54658A;text-align:right;padding:12px 8px 12px 4px;font-size:var(--editor-font);line-height:var(--editor-line-height);border-right:1px solid var(--border);overflow:hidden;flex-shrink:0;font-variant-numeric:tabular-nums;}
+  .line-gutter div{height:var(--editor-line-height);line-height:var(--editor-line-height);white-space:nowrap;}
   .code-container{position:relative;flex:1;overflow:hidden;min-width:0;}
   #code-input,#highlight-layer{
-    width:100%;height:100%;padding:12px 10px;font-size:var(--editor-font);line-height:var(--editor-line-height);
-    white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;
+    width:100%;height:100%;padding:12px;font-size:var(--editor-font);line-height:var(--editor-line-height);
+    white-space:pre-wrap;word-break:normal;overflow-wrap:break-word;
     border:none;outline:none;background:transparent;position:absolute;top:0;left:0;margin:0;
     tab-size:var(--tab-size);overflow-y:auto;overflow-x:hidden;
   }
   #code-input{color:transparent;caret-color:var(--gold);z-index:2;resize:none;-webkit-text-fill-color:transparent;}
   #highlight-layer{z-index:1;pointer-events:none;color:var(--text-main);}
 
-  .minimap{width:42px;background:#090D1A;border-left:1px solid var(--border);padding:8px 3px;overflow:hidden;flex-shrink:0;display:flex;flex-direction:column;gap:2px;}
+  .minimap{width:38px;background:#090D1A;border-left:1px solid var(--border);padding:8px 3px;overflow:hidden;flex-shrink:0;display:flex;flex-direction:column;gap:2px;}
   .mm-bar{height:2px;border-radius:1px;background:rgba(143,164,202,.28);width:100%;}
   .mm-bar.kw{background:rgba(189,147,249,.65);width:85%;}
   .mm-bar.fn{background:rgba(56,189,248,.75);width:95%;}
 
-  .resizer{width:16px;background:var(--bg-panel);display:flex;align-items:center;justify-content:center;cursor:col-resize;z-index:10;border-right:1px solid var(--border);border-left:1px solid var(--border);flex-shrink:0;position:relative;touch-action:none;}
-  .resizer::before{content:'⋮';color:var(--text-muted);font-weight:bold;}
-  .resizer.holding{border-color:var(--cyan);background:rgba(56,189,248,.18);}
-  .resizer.armed{border-color:var(--gold);background:rgba(124,77,255,.38);}
-  .resizer.armed::after{content:'UNLOCKED';position:absolute;top:8px;font-size:7px;color:var(--gold);writing-mode:vertical-rl;}
+  /* Plain divider with zero extra floating badges */
+  .resizer{width:10px;background:transparent;display:flex;align-items:center;justify-content:center;cursor:col-resize;z-index:10;flex-shrink:0;position:relative;touch-action:none;}
+  .resizer::before{content:'';width:2px;height:36px;border-radius:2px;background:var(--border);}
+  .resizer.holding::before{background:var(--cyan);}
+  .resizer.armed::before{background:var(--gold);height:64px;}
 
-  .preview-section{flex:1;display:flex;flex-direction:column;background:#0B1020;min-width:140px;position:relative;overflow:hidden;}
-  .mode-switch-bar{display:flex;justify-content:space-between;align-items:center;padding:4px 8px;background:var(--bg-panel);border-bottom:1px solid var(--border);font-size:10px;}
+  .preview-section{flex:1;display:flex;flex-direction:column;background:#0B1020;border:1px solid var(--border);border-radius:8px;min-width:150px;position:relative;overflow:hidden;}
+  .mode-switch-bar{display:flex;justify-content:space-between;align-items:center;padding:5px 10px;background:var(--bg-panel);border-bottom:1px solid var(--border);font-size:10px;}
   .mode-pills{display:flex;gap:4px;}
   .mode-pill{padding:3px 8px;border-radius:4px;border:1px solid var(--border);background:var(--bg-dark);color:var(--text-muted);cursor:pointer;font-weight:700;}
   .mode-pill.active{border-color:var(--cyan);color:var(--cyan);background:var(--bg-surface);}
   .preview-frame{flex:1;display:flex;justify-content:center;align-items:stretch;overflow:auto;min-height:0;}
   iframe{flex:1;width:100%;height:100%;border:none;background:#fff;}
 
-  .console-panel{flex:1;min-height:110px;background:var(--bg-dark);border-top:2px solid var(--border);display:flex;flex-direction:column;}
+  .console-panel{flex:1;min-height:110px;background:var(--bg-dark);display:flex;flex-direction:column;}
   .console-header{background:var(--bg-panel);font-size:10px;padding:5px 10px;display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-weight:bold;border-bottom:1px solid var(--border);}
-  #console-output{flex:1;overflow-y:auto;padding:8px;font-size:11px;line-height:1.5;white-space:pre-wrap;}
+  #console-output{flex:1;overflow-y:auto;padding:8px 10px;font-size:11px;line-height:1.5;white-space:pre-wrap;}
   .log-line{border-bottom:1px solid rgba(39,52,84,.35);padding:3px 0;}
   .log-err{color:var(--danger);}.log-sys{color:var(--cyan);font-style:italic;}
   .dup-badge{display:inline-block;margin-left:6px;padding:0 5px;border-radius:10px;background:rgba(255,83,112,.22);color:var(--danger);font-size:9px;font-weight:700;}
 
-  /* Live AI Drawer */
   .ai-drawer{position:absolute;top:0;right:-360px;width:340px;max-width:92vw;height:100%;background:var(--bg-panel);border-left:1px solid var(--ai);z-index:40;transition:right .22s;display:flex;flex-direction:column;box-shadow:-12px 0 36px rgba(0,0,0,.65);}
   .ai-drawer.open{right:0;}
   .ai-drawer.live-glow{box-shadow:-12px 0 42px rgba(192,132,252,.45);}
@@ -118,11 +118,11 @@
   .ai-row{display:flex;gap:6px;}
   .ai-row input{flex:1;background:var(--bg-surface);border:1px solid var(--border);border-radius:6px;padding:7px 9px;color:var(--text-main);font-size:11px;outline:none;}
 
-  .smart-strip{display:flex;gap:5px;overflow-x:auto;padding:5px 6px;background:#0E1529;border-top:1px solid var(--border);align-items:center;z-index:48;}
+  .smart-strip{display:flex;gap:5px;overflow-x:auto;padding:5px 8px;background:#0E1529;border-top:1px solid var(--border);align-items:center;z-index:48;}
   .chip{background:var(--bg-surface);color:var(--gold);border:1px solid var(--border);border-radius:5px;padding:4px 9px;font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer;}
   .chip.tag{color:var(--cyan);}
 
-  .full-keyboard{background:var(--bg-panel);display:flex;flex-direction:column;padding:5px 6px 6px;gap:4px;flex-shrink:0;border-top:2px solid var(--accent);z-index:50;width:100%;}
+  .full-keyboard{background:var(--bg-panel);display:flex;flex-direction:column;padding:5px 8px 6px;gap:4px;flex-shrink:0;border-top:2px solid var(--accent);z-index:50;width:100%;}
   .kb-row{display:flex;width:100%;gap:4px;justify-content:center;}
   .k-btn{position:relative;background:var(--bg-surface);color:var(--text-main);border:1px solid var(--border);border-radius:4px;font-size:var(--key-font);flex:1;height:var(--key-height);display:flex;justify-content:center;align-items:center;cursor:pointer;touch-action:none;}
   .k-btn.active{background:var(--border);color:var(--gold);border-color:var(--cyan);}
@@ -151,7 +151,7 @@
   <header>
     <div class="header-left">
       <button class="btn" onclick="toggleSidebar()">☰ Files</button>
-      <div class="file-badge" id="active-file-badge">index.html</div>
+      <div class="file-badge" id="active-file-badge">No file</div>
       <button class="btn" id="kb-mode-btn" onclick="toggleKeyboardMode()">Custom KB</button>
       <button class="btn hidden" id="kb-layer-tab" onclick="toggleKeyboardLayer()">123 / Sym</button>
     </div>
@@ -160,7 +160,7 @@
       <button class="btn" id="grid-btn" onclick="toggleGridOverlay()">Grid</button>
       <a class="btn accent" href="studio-settings.html">⚙️ Settings</a>
       <button class="btn primary" onclick="triggerRun(false)">▶ Run</button>
-      <div class="avatar-chip" id="user-avatar" title="Account Profile">G</div>
+      <div class="avatar-chip" id="user-avatar" title="Profile & Avatar (Optional at signup)" onclick="openProfileAvatarModal()">AC</div>
     </div>
   </header>
 
@@ -190,7 +190,7 @@
 
     <div class="editor-section" id="editor-section">
       <div class="editor-status">
-        <span id="stat-lang" class="hl">HTML · Preview</span>
+        <span id="stat-lang" class="hl">EMPTY · Ready</span>
         <div style="display:flex;align-items:center;gap:6px;">
           <span id="stat-pos">Ln 1, Col 1</span>
           <span style="opacity:.4;">|</span>
@@ -203,7 +203,7 @@
         <div class="line-gutter" id="line-gutter"><div>1</div></div>
         <div class="code-container">
           <pre id="highlight-layer"><code id="highlight-content"></code></pre>
-          <textarea id="code-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="none"></textarea>
+          <textarea id="code-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="none" placeholder="Create or import a file to start coding (zero placeholder files)."></textarea>
         </div>
         <div class="minimap" id="minimap" aria-hidden="true"></div>
       </div>
@@ -337,12 +337,6 @@ const SYMBOL_ROWS = [
   [['(','['],[')',']'],['{','<'],['}','>'],["'",'"'],[';','`'],[':','~'],['!','?'],['/','\\'],['_','|']]
 ];
 
-const DEFAULT_FILES = {
-  'index.html': '<!DOCTYPE html>\n<html>\n<head>\n<meta charset="UTF-8">\n<title>AnthoCode XL</title>\n<link rel="stylesheet" href="style.css">\n</head>\n<body>\n<h1>G-Tech AnthoFlock XL</h1>\n<button id="ping">Test Branded Alert</button>\n<script src="app.js"><\/script>\n</body>\n</html>',
-  'style.css': 'body{background:#070A14;color:#EEF3FF;font-family:sans-serif;padding:28px;}h1{color:#FFE699;}button{background:#7C4DFF;color:#fff;border:none;padding:10px 18px;border-radius:8px;cursor:pointer;}',
-  'app.js': 'console.log("AnthoCode XL ready");\ndocument.getElementById("ping")?.addEventListener("click",()=>alert("Hello from AnthoCode Studio Lab SL!"));'
-};
-
 const codeInput = document.getElementById('code-input');
 const highlightLayer = document.getElementById('highlight-content');
 const lineGutter = document.getElementById('line-gutter');
@@ -366,11 +360,11 @@ let files = (() => {
   Object.entries(raw).forEach(([k, v]) => {
     if (typeof k === 'string' && k.trim()) cleaned[k] = typeof v === 'string' ? v : String(v ?? '');
   });
-  return Object.keys(cleaned).length ? cleaned : { ...DEFAULT_FILES };
+  return cleaned; // Zero placeholder files by default
 })();
 
 let settings = safeParseJSON(localStorage.getItem(SETTINGS_KEY) || '{}', {});
-let currentFile = Object.keys(files)[0] || 'index.html';
+let currentFile = Object.keys(files)[0] || '';
 let openTabs = Object.keys(files).slice(0, 5);
 let useNativeKB = false;
 let symbolLayer = false;
@@ -379,9 +373,7 @@ let rightPanelMode = 'preview';
 let lastErrorMsg = '';
 let lastErrorNode = null;
 let lastErrorCount = 0;
-let modalResolver = null;
 
-// Live AI state (gated by studio settings; auto-disconnect after 60s idle)
 let aiActive = false;
 let aiIdleTimer = null;
 let aiCountdownTimer = null;
@@ -404,9 +396,9 @@ function setEditorDot(state, title) {
 function renderAvatarFromSession() {
   const chip = document.getElementById('user-avatar');
   const session = safeParseJSON(localStorage.getItem(AUTH_SESSION_KEY) || '{}', {});
-  const label = (session.displayName || session.email || 'G').trim();
-  const initials = label.slice(0, 2).toUpperCase() || 'G';
-  const photoUrl = session.photoURL || session.picture || '';
+  const label = (session.displayName || session.email || 'AC').trim();
+  const initials = label.slice(0, 2).toUpperCase() || 'AC';
+  const photoUrl = (session.photoURL || session.picture || '').trim();
   if (photoUrl) {
     const img = document.createElement('img');
     img.src = photoUrl;
@@ -419,7 +411,6 @@ function renderAvatarFromSession() {
   }
 }
 
-/* Branded SL Modal (replaces browser alert/prompt) */
 function openBrandedModal({ title = 'AnthoCode Studio Lab · SL', message = '', inputValue = null, errorText = '', cancelable = false, errorRing = false }) {
   const backdrop = document.getElementById('branded-modal');
   const input = document.getElementById('modal-input');
@@ -444,10 +435,8 @@ function openBrandedModal({ title = 'AnthoCode Studio Lab · SL', message = '', 
 
   backdrop.classList.add('open');
   return new Promise((resolve) => {
-    modalResolver = resolve;
     const finish = (val) => {
       backdrop.classList.remove('open');
-      modalResolver = null;
       resolve(val);
     };
     okBtn.onclick = () => finish(inputValue !== null ? input.value.trim() : true);
@@ -457,6 +446,19 @@ function openBrandedModal({ title = 'AnthoCode Studio Lab · SL', message = '', 
 
 function showBrandedAlert(message, title = 'AnthoCode Studio Lab · SL') {
   return openBrandedModal({ title, message, cancelable: false });
+}
+
+async function openProfileAvatarModal() {
+  const session = safeParseJSON(localStorage.getItem(AUTH_SESSION_KEY) || '{}', {});
+  const nextUrl = await openBrandedModal({
+    title: 'Profile Picture · Optional',
+    message: 'Avatar is optional during sign-up. Paste an image URL to update your circular badge, or leave blank to keep initials.',
+    inputValue: session.photoURL || '',
+    cancelable: true
+  });
+  if (nextUrl === null) return;
+  localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ ...session, photoURL: nextUrl }));
+  renderAvatarFromSession();
 }
 
 function openExplorerFromQuota() {
@@ -474,7 +476,7 @@ function checkQuotaGuard() {
   document.getElementById('quota-text').textContent = `Storage: ${mb} MB / 500 MB`;
   quotaLocked = bytes >= MAX_QUOTA_BYTES;
   document.getElementById('quota-lock-modal').classList.toggle('open', quotaLocked);
-  codeInput.readOnly = quotaLocked;
+  codeInput.readOnly = quotaLocked || !currentFile;
   return !quotaLocked;
 }
 
@@ -488,6 +490,7 @@ function queueRealtimeSyncSnapshot() {
 }
 
 function saveVFS() {
+  if (!currentFile) return;
   if (quotaLocked) return checkQuotaGuard();
   files[currentFile] = codeInput.value;
   if (!checkQuotaGuard()) return;
@@ -537,7 +540,7 @@ function escapeHTML(s) {
 
 function renderEditorLayers() {
   const raw = codeInput.value;
-  const ext = extOf(currentFile);
+  const ext = currentFile ? extOf(currentFile) : 'txt';
   const lines = raw.split('\n');
   const activeLine = raw.slice(0, codeInput.selectionStart).split('\n').length - 1;
 
@@ -587,6 +590,10 @@ function setRightPanelMode(mode, isAuto = false) {
 }
 
 function applyAutoPanelForFile(filename) {
+  if (!filename) {
+    document.getElementById('stat-lang').textContent = 'EMPTY · Ready';
+    return;
+  }
   const ext = extOf(filename);
   if (SCRIPT_EXTS.has(ext)) {
     setRightPanelMode('terminal', true);
@@ -606,7 +613,7 @@ function updateStatus() {
 
 function renderSmartStrip() {
   const strip = document.getElementById('smart-strip');
-  const ext = extOf(currentFile);
+  const ext = currentFile ? extOf(currentFile) : 'js';
   const chips = LANG_CHIPS[ext] || LANG_CHIPS.js;
   strip.innerHTML = '';
   chips.forEach(token => {
@@ -691,7 +698,7 @@ function toggleKeyboardLayer() {
 }
 
 function insertText(txt) {
-  if (quotaLocked) return checkQuotaGuard();
+  if (!currentFile || quotaLocked) return checkQuotaGuard();
   const s = codeInput.selectionStart, e = codeInput.selectionEnd;
   codeInput.value = codeInput.value.slice(0, s) + txt + codeInput.value.slice(e);
   codeInput.selectionStart = codeInput.selectionEnd = s + txt.length;
@@ -699,7 +706,7 @@ function insertText(txt) {
 }
 
 function doBackspace() {
-  if (quotaLocked) return checkQuotaGuard();
+  if (!currentFile || quotaLocked) return checkQuotaGuard();
   const s = codeInput.selectionStart, e = codeInput.selectionEnd;
   if (s === e && s > 0) {
     codeInput.value = codeInput.value.slice(0, s - 1) + codeInput.value.slice(e);
@@ -719,6 +726,7 @@ function moveCursor(d) {
 
 let astTimer = null;
 function onCodeInput() {
+  if (!currentFile) return;
   setEditorDot('saving', 'Saving...');
   renderEditorLayers();
   updateStatus();
@@ -752,7 +760,15 @@ function renderFileList() {
   const list = document.getElementById('file-list');
   const q = (document.getElementById('vfs-filter').value || '').toLowerCase();
   list.innerHTML = '';
-  Object.keys(files).sort().forEach(name => {
+  const keys = Object.keys(files).sort();
+  if (!keys.length) {
+    const empty = document.createElement('div');
+    empty.style.cssText = 'color:var(--text-muted);font-size:11px;padding:12px;';
+    empty.textContent = 'No files yet. Click + New or Import.';
+    list.appendChild(empty);
+    return;
+  }
+  keys.forEach(name => {
     if (q && !name.toLowerCase().includes(q)) return;
     const item = document.createElement('div');
     item.className = 'file-item' + (name === currentFile ? ' active' : '');
@@ -766,12 +782,18 @@ function renderFileList() {
     del.textContent = '✕'; del.style.color = 'var(--danger)';
     del.onclick = (e) => {
       e.stopPropagation();
-      if (Object.keys(files).length <= 1) return;
       delete files[name];
       openTabs = openTabs.filter(t => t !== name);
+      localStorage.setItem(VFS_KEY, JSON.stringify(files));
       checkQuotaGuard();
-      saveVFS();
-      switchFile(openTabs[0] || Object.keys(files)[0]);
+      const next = openTabs[0] || Object.keys(files)[0] || '';
+      currentFile = next;
+      codeInput.value = next ? String(files[next] ?? '') : '';
+      document.getElementById('active-file-badge').textContent = next || 'No file';
+      renderTabs();
+      renderFileList();
+      renderEditorLayers();
+      updateStatus();
     };
     item.append(meta, del);
     item.onclick = () => switchFile(name);
@@ -780,12 +802,22 @@ function renderFileList() {
 }
 
 function switchFile(name) {
-  if (!(name in files)) return;
-  files[currentFile] = codeInput.value;
+  if (!name || !(name in files)) {
+    currentFile = '';
+    codeInput.value = '';
+    document.getElementById('active-file-badge').textContent = 'No file';
+    renderTabs();
+    renderFileList();
+    renderEditorLayers();
+    updateStatus();
+    return;
+  }
+  if (currentFile && currentFile in files) files[currentFile] = codeInput.value;
   currentFile = name;
   if (!openTabs.includes(name)) openTabs.push(name);
   document.getElementById('active-file-badge').textContent = name;
   codeInput.value = String(files[name] ?? '');
+  checkQuotaGuard();
   renderTabs();
   renderFileList();
   renderSmartStrip();
@@ -848,7 +880,6 @@ function toggleGridOverlay() {
   document.getElementById('grid-btn').classList.toggle('active');
 }
 
-/* Import & Export with corrupted-file crash protection */
 function triggerImportFiles() {
   document.getElementById('vfs-import-input').click();
 }
@@ -873,7 +904,7 @@ async function handleImportedFiles(event) {
   }
 
   checkQuotaGuard();
-  saveVFS();
+  localStorage.setItem(VFS_KEY, JSON.stringify(files));
   renderFileList();
   if (imported) {
     const firstNew = Object.keys(files).sort().reverse()[0];
@@ -884,12 +915,8 @@ async function handleImportedFiles(event) {
 
 function exportWorkspaceBundle() {
   try {
-    files[currentFile] = codeInput.value;
-    const bundle = {
-      brand: 'AnthoCode Studio Lab SL',
-      exportedAt: new Date().toISOString(),
-      files
-    };
+    if (currentFile && currentFile in files) files[currentFile] = codeInput.value;
+    const bundle = { brand: 'AnthoCode Studio Lab SL', exportedAt: new Date().toISOString(), files };
     const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -904,6 +931,10 @@ function exportWorkspaceBundle() {
 }
 
 function triggerRun(isLive = false) {
+  if (!currentFile) {
+    appendLog('No file selected. Create or import a file first.', 'sys');
+    return;
+  }
   const ext = extOf(currentFile);
   if (SCRIPT_EXTS.has(ext) && ext !== 'js') {
     setRightPanelMode('terminal', true);
@@ -935,7 +966,6 @@ function triggerRun(isLive = false) {
   document.getElementById('stat-prof').textContent = `${(performance.now() - t0).toFixed(1)} ms`;
 }
 
-/* 5-Second Hold Resizer with Pointer Capture */
 function setupResizer() {
   const handle = document.getElementById('resizer');
   const editor = document.getElementById('editor-section');
@@ -974,7 +1004,6 @@ function setupResizer() {
   handle.addEventListener('pointercancel', end);
 }
 
-/* Live AI Assistant (Studio-gated + 60s inactivity auto-disconnect) */
 function isLiveAIEnabledInSettings() {
   settings = safeParseJSON(localStorage.getItem(SETTINGS_KEY) || '{}', {});
   return settings.liveAiEnabled === true;
@@ -1040,7 +1069,7 @@ function appendAIMsg(text, role = 'assistant') {
 }
 
 function streamSnippetIntoEditor(snippet) {
-  if (!aiActive || quotaLocked) return;
+  if (!aiActive || quotaLocked || !currentFile) return;
   resetAIIdleTimer();
   let i = 0;
   setEditorDot('ai', 'AI streaming code...');
@@ -1062,15 +1091,14 @@ function sendAIPrompt() {
   if (!q) return;
   input.value = '';
   appendAIMsg(q, 'user');
-  const reply = `Streaming helper for "${q}" into ${currentFile}.`;
-  appendAIMsg(reply, 'assistant');
+  appendAIMsg(`Streaming helper for "${q}" into ${currentFile || 'workspace'}.`, 'assistant');
   streamSnippetIntoEditor(`\n// AI: ${q}\n`);
 }
 
 function streamAIActiveFileFix() {
   if (!aiActive) return;
   resetAIIdleTimer();
-  appendAIMsg(`Checking ${currentFile} for quick improvements...`, 'assistant');
+  appendAIMsg(`Checking ${currentFile || 'workspace'} for quick improvements...`, 'assistant');
   streamSnippetIntoEditor('\n/* AnthoCode SL Live AI check complete */\n');
 }
 
@@ -1106,11 +1134,8 @@ function toggleVoiceListen() {
   document.getElementById('ai-voice-btn').textContent = '⏹ Listening';
 }
 
-/* Global copy/paste/cut & context-menu lock */
 ['contextmenu', 'copy', 'cut', 'paste'].forEach((evt) => {
-  document.addEventListener(evt, (e) => {
-    e.preventDefault();
-  }, { capture: true });
+  document.addEventListener(evt, (e) => { e.preventDefault(); }, { capture: true });
 });
 
 window.addEventListener('message', (e) => {
@@ -1133,7 +1158,6 @@ buildCustomKeyboard();
 switchFile(currentFile);
 checkQuotaGuard();
 setupResizer();
-triggerRun(true);
 </script>
 </body>
 </html>
