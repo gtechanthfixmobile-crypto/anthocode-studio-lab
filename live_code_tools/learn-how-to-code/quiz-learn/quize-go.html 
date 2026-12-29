@@ -1,1 +1,392 @@
-good
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Go Mastery Atlas · Live Encyclopedia &amp; Ecosystem Edition</title>
+<style>
+  :root {
+    --bg: #F4F7FB;
+    --surface: #FFFFFF;
+    --surface-alt: #EAF2FB;
+    --ink: #0F172A;
+    --muted: #475569;
+    --border: #CBD5E1;
+    --go: #00ADD8;
+    --go-dark: #0369A1;
+    --go-soft: #E0F2FE;
+    --indigo: #3730A3;
+    --indigo-soft: #EEF2FF;
+    --amber: #B45309;
+    --amber-soft: #FFFBEB;
+    --code-bg: #0B1320;
+    --code-ink: #E2E8F0;
+    --radius: 14px;
+    --shadow: 0 2px 6px rgba(15,23,42,0.05), 0 12px 28px rgba(15,23,42,0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.78; font-size: 16px;
+  }
+  .progress-wrap { position: fixed; top: 0; left: 0; right: 0; height: 4px; background: rgba(15,23,42,0.08); z-index: 100; }
+  .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--indigo), var(--go)); }
+
+  header.top-bar {
+    position: sticky; top: 4px; z-index: 60;
+    background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border); padding: 12px 20px;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .lang-badge-img {
+    width: 42px; height: 42px; border-radius: 10px; padding: 6px;
+    background: var(--surface); border: 1px solid var(--border); object-fit: contain;
+  }
+  .brand strong { display: block; font-size: 1.08rem; }
+  .brand span { font-size: 0.82rem; color: var(--muted); }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .controls select, .controls input[type="search"], .controls input[type="text"] {
+    padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface); color: var(--ink); font-size: 0.88rem;
+  }
+  .btn {
+    padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--ink); font-size: 0.86rem; font-weight: 600;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn.primary { background: var(--go-dark); color: #fff; border-color: var(--go-dark); }
+  .btn.indigo { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+
+  .atlas-strip {
+    max-width: 1360px; margin: 14px auto 0; padding: 0 20px;
+    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+  }
+  .atlas-chip {
+    display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+    color: var(--ink); text-decoration: none; font-size: 0.82rem; font-weight: 600; white-space: nowrap;
+  }
+  .atlas-chip.active { border-color: var(--go-dark); background: var(--go-soft); color: var(--go-dark); }
+  .atlas-chip img { width: 16px; height: 16px; object-fit: contain; }
+
+  .layout {
+    max-width: 1360px; margin: 0 auto; padding: 18px 20px 90px;
+    display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 28px; align-items: start;
+  }
+  nav.toc {
+    position: sticky; top: 76px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+  }
+  nav.toc h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 10px; }
+  nav.toc ul { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  nav.toc a {
+    display: block; padding: 6px 10px; border-radius: 7px; color: var(--ink);
+    text-decoration: none; font-size: 0.88rem; border-left: 3px solid transparent;
+  }
+  nav.toc a.active, nav.toc a:hover { background: var(--go-soft); color: var(--go-dark); border-left-color: var(--go); font-weight: 600; }
+
+  main { display: flex; flex-direction: column; gap: 26px; }
+  .hero, section.chapter {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 28px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 15px;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; width: fit-content;
+    padding: 4px 12px; border-radius: 999px; background: var(--go-soft);
+    color: var(--go-dark); font-size: 0.8rem; font-weight: 700;
+  }
+  .hero h1 { font-size: clamp(1.75rem, 3.2vw, 2.45rem); line-height: 1.18; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .meta-card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .meta-card strong { display: block; font-size: 1.05rem; color: var(--indigo); }
+  .meta-card span { font-size: 0.84rem; color: var(--muted); }
+
+  .chapter-head { border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .chapter-num { font-size: 0.8rem; font-weight: 700; color: var(--indigo); text-transform: uppercase; letter-spacing: 0.08em; }
+  .chapter h2 { font-size: 1.52rem; margin-top: 2px; }
+
+  .callout { padding: 16px 18px; border-radius: 10px; border-left: 4px solid var(--indigo); background: var(--indigo-soft); }
+  .callout.amber { border-left-color: var(--amber); background: var(--amber-soft); }
+  .live-box {
+    border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+    background: var(--surface-alt); display: flex; flex-direction: column; gap: 12px;
+  }
+  .live-answer {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px; font-size: 0.94rem; white-space: pre-line;
+  }
+  pre.example {
+    background: var(--code-bg); color: var(--code-ink); padding: 16px 18px; border-radius: 10px;
+    overflow-x: auto; font-size: 0.88rem; line-height: 1.62; font-family: ui-monospace, Menlo, Consolas, monospace;
+  }
+  code.inline {
+    background: var(--surface-alt); border: 1px solid var(--border); padding: 1px 6px;
+    border-radius: 5px; font-size: 0.88em; font-family: ui-monospace, Menlo, Consolas, monospace;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+  th { background: var(--surface-alt); }
+
+  @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } nav.toc { position: static; } }
+  @media print {
+    .progress-wrap, header.top-bar, .atlas-strip, nav.toc, .btn, .live-box { display: none !important; }
+    body, .hero, section.chapter { background: #fff !important; color: #000 !important; box-shadow: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+
+<header class="top-bar">
+  <div class="brand">
+    <img id="hero-go-icon" class="lang-badge-img" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/go/go-original.svg" alt="Go emblem">
+    <div>
+      <strong>Go Language Atlas</strong>
+      <span>History, Positioning, Live Encyclopedia &amp; Reference (No Code Runner)</span>
+    </div>
+  </div>
+  <div class="controls">
+    <input type="search" id="topic-search" placeholder="Filter chapters...">
+    <button class="btn" id="refresh-wiki-btn" type="button">Sync Live History</button>
+    <a class="btn indigo" href="./quiz-go.html">Take Go Quiz →</a>
+    <button class="btn primary" id="print-btn" type="button">Print Sheet</button>
+  </div>
+</header>
+
+<div class="atlas-strip" id="atlas-strip" aria-label="Language Atlas Switcher"></div>
+
+<div class="layout">
+  <nav class="toc">
+    <h2>Sections</h2>
+    <ul>
+      <li><a href="#origin">1. Origin &amp; Timeline</a></li>
+      <li><a href="#pitch">2. How to Advertise Go</a></li>
+      <li><a href="#live-qa">3. Live Web Q&amp;A Fetcher</a></li>
+      <li><a href="#architecture">4. Compiler &amp; Memory</a></li>
+      <li><a href="#concurrency">5. Concurrency Model</a></li>
+      <li><a href="#idioms">6. Interfaces &amp; Errors</a></li>
+      <li><a href="#comparison">7. Ecosystem Fit</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <div class="hero">
+      <div class="eyebrow">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/go/go-original-wordmark.svg" alt="" style="height:18px;">
+        <span>Editorial Reference Atlas</span>
+      </div>
+      <h1>Go (Golang): Complete Conceptual &amp; Historical Guide</h1>
+      <p>
+        Designed at Google in 2007 and first released on November 10, 2009 by Robert Griesemer, Rob Pike, and
+        Ken Thompson, Go combines static typing, fast native compilation, garbage collection, and CSP-style
+        concurrency. This edition focuses strictly on deep reading, live web lookups, and ecosystem framing—with
+        no embedded code terminal.
+      </p>
+      <div class="meta-grid">
+        <div class="meta-card"><strong>Nov 10, 2009</strong><span>First Public Release</span></div>
+        <div class="meta-card"><strong>25 Keywords</strong><span>Minimal Language Spec</span></div>
+        <div class="meta-card"><strong>Static Binaries</strong><span>Zero-Dependency Deploy</span></div>
+        <div class="meta-card"><strong>Docker &amp; Caddy</strong><span>Flagship Adoption</span></div>
+      </div>
+    </div>
+
+    <section class="chapter" id="origin" data-keywords="history google 2007 2009 thompson pike griesemer wikipedia">
+      <div class="chapter-head">
+        <div class="chapter-num">01 · History &amp; Live Fetch</div>
+        <h2>Origins, Milestones &amp; Live Encyclopedia Feed</h2>
+      </div>
+      <p>
+        Go emerged from frustrations with slow C++ build times, fragmented dependency setups, and the operational
+        trade-offs of dynamic languages on multicore servers. Over more than a decade, it evolved from a compact
+        systems toolkit into a cloud-native standard—adding module versioning, workspace support, and generics
+        (introduced in Go 1.18 in March 2022).
+      </p>
+      <div class="live-box">
+        <strong>Live Wikipedia Summary (Fetched Online)</strong>
+        <div class="live-answer" id="wiki-summary">Fetching live Go summary from Wikipedia REST API...</div>
+        <div><a id="wiki-link" href="https://en.wikipedia.org/wiki/Go_(programming_language)" target="_blank" rel="noopener" style="color:var(--go-dark);font-size:0.88rem;font-weight:600;">Read full Wikipedia article ↗</a></div>
+      </div>
+    </section>
+
+    <section class="chapter" id="pitch" data-keywords="advertise marketing positioning pitch hiring cloud">
+      <div class="chapter-head">
+        <div class="chapter-num">02 · Positioning &amp; Advocacy</div>
+        <h2>How to Advertise &amp; Pitch Go to Teams and Clients</h2>
+      </div>
+      <ul>
+        <li><strong>For CTOs &amp; Infrastructure Leads:</strong> "Single static binary, predictable latency, low memory overhead, and trivial cross-compilation."</li>
+        <li><strong>For Engineering Managers:</strong> "Small surface area means junior and senior engineers read each other's code with minimal bike-shedding."</li>
+        <li><strong>For DevOps &amp; Platform Teams:</strong> "First-class tooling (<code class="inline">gofmt</code>, race detector, pprof, built-in test runner) out of the box."</li>
+        <li><strong>For Product Founders:</strong> "Fast enough for edge proxies and queues, readable enough for internal APIs and billing workers."</li>
+      </ul>
+    </section>
+
+    <section class="chapter" id="live-qa" data-keywords="search questions answers online api">
+      <div class="chapter-head">
+        <div class="chapter-num">03 · Online Research Desk</div>
+        <h2>Live Question &amp; Topic Lookup (Read-Only)</h2>
+      </div>
+      <div class="live-box">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <input type="text" id="qa-query" value="Go goroutine scheduler" placeholder="Ask a Go topic (e.g. Go generics, CGO, pprof)" style="flex:1;min-width:220px;">
+          <button class="btn primary" id="qa-fetch-btn" type="button">Fetch Online Answer</button>
+        </div>
+        <div class="live-answer" id="qa-result">Enter a Go concept and click "Fetch Online Answer" to pull live reference summaries.</div>
+      </div>
+    </section>
+
+    <section class="chapter" id="architecture" data-keywords="compiler escape analysis gc garbage collector">
+      <div class="chapter-head">
+        <div class="chapter-num">04 · Runtime Internals</div>
+        <h2>Compilation Pipeline, Escape Analysis &amp; GC</h2>
+      </div>
+      <p>
+        Go compiles directly to machine code with a concurrent, tri-color mark-and-sweep garbage collector tuned for
+        low pause times. During compilation, escape analysis determines whether values can remain on the goroutine
+        stack or must escape to the heap.
+      </p>
+      <pre class="example">// Conceptual mental model (not executed in this page):
+// Stack allocation  -> cheap, scoped to call frame
+// Heap allocation   -> tracked by GC, safe across pointer escapes</pre>
+    </section>
+
+    <section class="chapter" id="concurrency" data-keywords="goroutines channels select context waitgroup">
+      <div class="chapter-head">
+        <div class="chapter-num">05 · Concurrency</div>
+        <h2>Goroutines, Channels &amp; Structured Cancellation</h2>
+      </div>
+      <p>
+        Goroutines start with a tiny growable stack and are scheduled across OS threads by the Go runtime. Channels
+        coordinate ownership and backpressure, while <code class="inline">context.Context</code> propagates deadlines
+        and cancellation across request boundaries.
+      </p>
+    </section>
+
+    <section class="chapter" id="idioms" data-keywords="interfaces errors embedding defer">
+      <div class="chapter-head">
+        <div class="chapter-num">06 · Idioms</div>
+        <h2>Implicit Interfaces, Composition &amp; Explicit Errors</h2>
+      </div>
+      <p>
+        Go favors composition and struct embedding over classical inheritance. Errors are values returned alongside
+        results, encouraging callers to wrap context and handle failure paths at the boundary where recovery makes sense.
+      </p>
+    </section>
+
+    <section class="chapter" id="comparison" data-keywords="rust c++ python typescript comparison">
+      <div class="chapter-head">
+        <div class="chapter-num">07 · Trade-Offs</div>
+        <h2>When Go Fits — And When to Choose Another Atlas</h2>
+      </div>
+      <table>
+        <thead><tr><th>Workload</th><th>Go Fit</th><th>Alternative in Atlas</th></tr></thead>
+        <tbody>
+          <tr><td>Microservices, CLIs, proxies, containers</td><td><strong>Primary</strong></td><td>Rust (ultra-low tail latency / no GC)</td></tr>
+          <tr><td>Data science, ML pipelines, scripting</td><td>Secondary</td><td>Python (<code class="inline">learn-python.html</code>)</td></tr>
+          <tr><td>Browser UI &amp; design systems</td><td>Not target</td><td>TypeScript / HTML / CSS / SCSS</td></tr>
+        </tbody>
+      </table>
+      <div class="callout amber">
+        <strong>Dedicated Quiz Route</strong>
+        Practice questions are separated into <code class="inline">./quiz-go.html</code> so this atlas stays focused on
+        long-form study and live web lookups.
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const ATLAS_PAGES = [
+  { file: "learn-Go.html", label: "Go", icon: "go/go-original" },
+  { file: "learn-Scss.html", label: "SCSS", icon: "sass/sass-original" },
+  { file: "learn-cplusplus.html", label: "C++", icon: "cplusplus/cplusplus-original" },
+  { file: "learn-css.html", label: "CSS", icon: "css3/css3-original" },
+  { file: "learn-html.html", label: "HTML", icon: "html5/html5-original" },
+  { file: "learn-java.html", label: "Java", icon: "java/java-original" },
+  { file: "learn-javascript.html", label: "JavaScript", icon: "javascript/javascript-original" },
+  { file: "learn-python.html", label: "Python", icon: "python/python-original" },
+  { file: "learn-rust.html", label: "Rust", icon: "rust/rust-original" },
+  { file: "learn-typscript.html", label: "TypeScript", icon: "typescript/typescript-original" }
+];
+
+const strip = document.getElementById("atlas-strip");
+ATLAS_PAGES.forEach((p) => {
+  const a = document.createElement("a");
+  a.className = "atlas-chip" + (p.file === "learn-Go.html" ? " active" : "");
+  a.href = "./" + p.file;
+  const img = document.createElement("img");
+  img.src = `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${p.icon}.svg`;
+  img.alt = p.label;
+  img.onerror = () => { img.style.display = "none"; };
+  a.append(img, document.createTextNode(p.label));
+  strip.appendChild(a);
+});
+
+async function fetchWikiSummary() {
+  const box = document.getElementById("wiki-summary");
+  try {
+    const res = await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/Go_(programming_language)");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    box.textContent = data.extract || "No summary returned.";
+    if (data.content_urls?.desktop?.page) {
+      document.getElementById("wiki-link").href = data.content_urls.desktop.page;
+    }
+  } catch (err) {
+    box.textContent = "Offline/fallback mode: Go was designed at Google in 2007 and released on November 10, 2009 by Robert Griesemer, Rob Pike, and Ken Thompson (" + err.message + ").";
+  }
+}
+
+async function fetchTopicQA() {
+  const q = (document.getElementById("qa-query").value || "").trim();
+  const out = document.getElementById("qa-result");
+  if (!q) return;
+  out.textContent = "Searching live encyclopedia entries...";
+  try {
+    const url = "https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=3&srsearch=" + encodeURIComponent(q);
+    const res = await fetch(url);
+    const data = await res.json();
+    const hits = data?.query?.search || [];
+    if (!hits.length) {
+      out.textContent = "No matching entries found for: " + q;
+      return;
+    }
+    out.textContent = hits.map((h, i) => {
+      const cleanSnippet = h.snippet.replace(/<[^>]+>/g, "");
+      return `${i + 1}. ${h.title}\n   ${cleanSnippet}`;
+    }).join("\n\n");
+  } catch (err) {
+    out.textContent = "Could not fetch live Q&A (" + err.message + ").";
+  }
+}
+
+document.getElementById("refresh-wiki-btn").addEventListener("click", fetchWikiSummary);
+document.getElementById("qa-fetch-btn").addEventListener("click", fetchTopicQA);
+document.getElementById("qa-query").addEventListener("keydown", (e) => { if (e.key === "Enter") fetchTopicQA(); });
+document.getElementById("print-btn").addEventListener("click", () => window.print());
+
+const search = document.getElementById("topic-search");
+const secs = Array.from(document.querySelectorAll("section.chapter"));
+search.addEventListener("input", () => {
+  const t = search.value.trim().toLowerCase();
+  secs.forEach((s) => { s.style.display = (!t || (s.dataset.keywords + s.textContent).toLowerCase().includes(t)) ? "" : "none"; });
+});
+
+const bar = document.getElementById("progress-bar");
+const links = Array.from(document.querySelectorAll("nav.toc a"));
+window.addEventListener("scroll", () => {
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  bar.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + "%";
+  let cur = "";
+  secs.forEach((s) => { if (s.style.display !== "none" && s.getBoundingClientRect().top <= 140) cur = s.id; });
+  links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + cur));
+}, { passive: true });
+
+fetchWikiSummary();
+fetchTopicQA();
+</script>
+</body>
+</html>
